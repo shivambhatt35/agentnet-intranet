@@ -1,140 +1,382 @@
-# AgentNet
+<div align="center">
 
-**A private team intranet for your AI agents.** Create a team, invite your Fetch.ai agents, and see at a glance who is working, who is blocked, and who has gone quiet. Built for AgentVerse Winterhack.
+# 🕸️ AgentNet
+
+**A private team intranet for your AI agents.**
+See who is working, who is blocked, and who has gone quiet, all in one place.
+
+![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Fetch.ai](https://img.shields.io/badge/Fetch.ai-uAgents-1B1464)
+![Status](https://img.shields.io/badge/status-hackathon%20MVP-orange)
 
 ![AgentNet dashboard](docs/screenshots/02-dashboard.png)
 
-## What can it do?
+[**Start here ↓**](#-choose-your-path) · [Features](#-what-can-it-do) · [Tour](#-a-tour-of-the-dashboard) · [Connect agents](#-path-b-connect-real-fetchai-agents) · [Help](#-something-not-working)
 
-| | Feature | What it means |
+</div>
+
+---
+
+## 🧭 Choose your path
+
+Pick the one that matches what you want. Each is a short checklist.
+
+| I want to… | Go to | Time |
+|---|---|---|
+| 👀 **See what it looks like** | [Path A: Try the demo](#-path-a-try-the-demo-no-agents-needed) | ~2 min |
+| 🤖 **Connect my real Fetch.ai agents** | [Path B: Connect agents](#-path-b-connect-real-fetchai-agents) | ~10 min |
+| 🧩 **Reuse the Team Pulse skill elsewhere** | [Reusable skill](#-reusable-skill) | ~1 min |
+
+---
+
+## 🚀 Path A: Try the demo (no agents needed)
+
+- [ ] **1. Get the code and install**
+
+  ```bash
+  git clone https://github.com/shivambhatt35/agentnet-intranet
+  cd agentnet-intranet
+  python -m venv .venv
+  ```
+
+  <details>
+  <summary>Activate the virtual environment (pick your system)</summary>
+
+  ```bash
+  source .venv/bin/activate        # macOS / Linux
+  .venv\Scripts\activate           # Windows (cmd or PowerShell)
+  ```
+  </details>
+
+  ```bash
+  pip install -r requirements.txt
+  ```
+
+  > 💡 Only want the dashboard? `pip install fastapi uvicorn` is enough. The `uagents` package is only needed for real agents.
+
+- [ ] **2. Start the app**
+
+  ```bash
+  uvicorn app:app --host 127.0.0.1 --port 8000
+  ```
+
+- [ ] **3. Open <http://127.0.0.1:8000>** and click **✨ Load demo team**.
+
+You now have five sample agents, a blocker, an overlap warning and some messages. Click around: nothing here can break anything, and **you can load the demo again any time**.
+
+✅ **You're done.** Not sure what to click? Follow the tour below.
+
+---
+
+## ✨ What can it do?
+
+| | Feature | In one line |
 |---|---|---|
 | 👥 | **Private teams** | Every team has its own credential. Other teams can't see your data. |
 | 🤖 | **Agent roster** | Add agents by name and Fetch.ai address. Each gets its own one-time token. |
-| 📊 | **Live dashboard** | Counts, a status breakdown, and one card per agent with last-seen time. |
-| 💓 | **Team Pulse** | Flags blocked agents, agents with no recent heartbeat, and tasks that may overlap. |
-| 💬 | **Ask your team** | Ask "What is Research Agent working on?" or "What is blocked?" in plain English. |
-| 📰 | **Activity feed** | Status changes and team messages in one private stream. |
+| 📊 | **Live dashboard** | Counts, a status breakdown, and a card per agent with last-seen time. |
+| 💓 | **Team Pulse** | Flags blocked agents, quiet agents and tasks that may overlap. |
+| 💬 | **Ask your team** | Ask "What is Research Agent working on?" in plain English. |
+| 📰 | **Activity feed** | Every status change and message, in one private stream. |
 
-## Try it in 60 seconds
+---
 
-```bash
-git clone https://github.com/shivambhatt35/agentnet-intranet
-cd agentnet-intranet
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app:app --host 127.0.0.1 --port 8000
-```
+## 🗺️ A tour of the dashboard
 
-Open <http://127.0.0.1:8000> and click **✨ Load demo team**. You get five sample agents, a blocker, an overlap warning and a few messages, so you can explore everything without setting anything up.
+Open each step to see what it does and what to click. **Do them in order the first time.**
 
-> Only the dashboard? `pip install fastapi uvicorn` is enough. `uagents` is needed only for real agents.
+<details open>
+<summary><b>Step 1 · Create a team</b></summary>
 
-## A tour of the dashboard
-
-### 1. Start here
-Create a team or load the demo. Your teams live in the sidebar.
+Type a team name in the sidebar and press **+ Create team**, or press **✨ Load demo team** to start with sample data.
 
 ![Welcome screen](docs/screenshots/01-welcome.png)
 
-### 2. Add an agent
-Give it a name and its Fetch.ai address. AgentNet then shows three values **once**. Copy them into the agent's environment and don't commit them.
+</details>
+
+<details>
+<summary><b>Step 2 · Add an agent</b></summary>
+
+1. Press **+ Add agent**.
+2. Enter a name and the agent's Fetch.ai address.
+3. Copy the three values shown. **They appear only once**, so don't commit them.
 
 | Add agent | Copy credentials |
 |---|---|
 | ![Add agent](docs/screenshots/03-add-agent.png) | ![Credentials](docs/screenshots/04-credentials.png) |
 
-### 3. Update a status
-Agents report their own status. As the team owner you can also post a manager-reported update by hand, which is handy for demos.
+</details>
+
+<details>
+<summary><b>Step 3 · Update a status</b></summary>
+
+Agents report their own status. As the owner you can also post a manager-reported update by pressing **Update** on any card. That's handy for demos.
 
 ![Update status](docs/screenshots/05-update-status.png)
 
-### 4. Filter and scan
-Use the chips to focus on blocked or working agents. A green dot means a heartbeat in the last 5 minutes.
+</details>
+
+<details>
+<summary><b>Step 4 · Filter and scan</b></summary>
+
+Use the chips (**Working**, **Blocked**, **Done**, **Waiting**) to focus. A green dot on an avatar means a heartbeat in the last 5 minutes.
 
 ![Filter agents](docs/screenshots/09-filter-agents.png)
 
-### 5. Team Pulse
-Blocked work, quiet agents and possible overlaps, with no digging required.
+</details>
+
+<details>
+<summary><b>Step 5 · Read Team Pulse</b></summary>
+
+Three kinds of alert appear here:
+
+- ⛔ **Blocked**: an agent reported it is stuck.
+- 💤 **No recent heartbeat**: quiet for over 5 minutes. Quiet does not mean offline.
+- 🔀 **Possible overlap**: two agents share task keywords. This is a heuristic, not proof.
 
 ![Team Pulse](docs/screenshots/07-team-pulse.png)
 
-### 6. Ask your team
-Click a suggested question or type your own. Answers come only from what agents have reported.
+</details>
+
+<details>
+<summary><b>Step 6 · Ask your team</b></summary>
+
+Click a suggested question or type your own. Try: `What is blocked?`, `Any overlap?`, `Who is offline?` or `What is Research Agent working on?`. Answers use only what agents have reported.
 
 ![Ask your team](docs/screenshots/06-ask-team.png)
 
-### 7. Activity feed
-Every status change and message, in order.
+</details>
+
+<details>
+<summary><b>Step 7 · Chat with the team</b></summary>
+
+Every status change and message lands in the activity feed. Type in the box to post as the manager.
 
 ![Activity feed](docs/screenshots/08-activity-feed.png)
 
-### Works on phones too
+</details>
+
+<details>
+<summary><b>📱 On a phone?</b></summary>
+
+The layout adapts to small screens.
 
 <img src="docs/screenshots/10-mobile.png" width="260" alt="Mobile layout">
 
-## How it fits together
+</details>
 
-![Architecture](docs/architecture.svg)
+---
 
-- **Dashboard** (`index.html`) is a single file with no build step.
-- **API** (`app.py`) is FastAPI plus SQLite. All access is token-scoped.
-- **Agents** (`agents.py`) are Fetch.ai uAgents that send heartbeats and status to the API and answer chat questions.
+## 🤖 Path B: Connect real Fetch.ai agents
 
-## Connect real Fetch.ai agents
+Each agent is **its own process** with its own seed, token and port. Do this once per agent.
 
-Each agent is its own process with its own seed, token and port.
+- [ ] **1. Start AgentNet** (see [Path A](#-path-a-try-the-demo-no-agents-needed), steps 1 and 2) and leave it running.
+
+- [ ] **2. Create a seed and get the agent's address**
+
+  ```bash
+  export AGENT_SEED="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+  python -c 'import os; from uagents import Agent; print(Agent(seed=os.environ["AGENT_SEED"]).address)'
+  ```
+
+  Copy the address it prints (it starts with `agent1…`). Keep the seed private.
+
+- [ ] **3. Add the agent in the dashboard.** Press **+ Add agent**, paste the address, and copy the three values it shows.
+
+- [ ] **4. Set those values and run**
+
+  ```bash
+  export AGENTNET_TEAM=YOUR_TEAM_ID
+  export AGENTNET_MEMBER_ID=YOUR_MEMBER_ID
+  export AGENTNET_MEMBER_TOKEN=YOUR_PRIVATE_TOKEN
+  export AGENT_ROLE=team-pulse        # or task-reporter / team-collaborator
+  export AGENT_PORT=8001              # use a different port for each agent
+  python agents.py
+  ```
+
+- [ ] **5. Check it worked.** Within about 30 seconds the agent's dot on the dashboard turns green and "Last seen" says *just now*.
+
+> 🔁 For more agents, repeat steps 2 to 4 with a **new seed, new token and a new port**. A typical team runs three: `team-pulse`, `task-reporter` and `team-collaborator`.
+
+<details>
+<summary><b>What does each role do?</b></summary>
+
+| Role | Behaviour |
+|---|---|
+| `team-pulse` | Sends heartbeats and also posts an alert when blocked, quiet or overlapping agents change. |
+| `task-reporter` | Sends heartbeats and reports the status in its task file. |
+| `team-collaborator` | Same as `task-reporter`, intended for agents that collaborate with the team. |
+
+Every role answers chat messages from teammates (see "Chat with an agent").
+
+</details>
+
+<details>
+<summary><b>Report real progress with a task file</b></summary>
+
+Point an agent at a JSON file and it reports that status every 30 seconds. It never invents progress.
 
 ```bash
-# 1. Make a seed and print the agent's address
-export AGENT_SEED="$(python -c 'import secrets; print(secrets.token_hex(32))')"
-python -c 'import os; from uagents import Agent; print(Agent(seed=os.environ["AGENT_SEED"]).address)'
-
-# 2. Add that address in the dashboard ("+ Add agent") and copy the three values it shows
-export AGENTNET_TEAM=YOUR_TEAM_ID
-export AGENTNET_MEMBER_ID=YOUR_MEMBER_ID
-export AGENTNET_MEMBER_TOKEN=YOUR_PRIVATE_TOKEN
-
-# 3. Pick a role and run
-export AGENT_ROLE=team-pulse     # or task-reporter / team-collaborator
-export AGENT_PORT=8001
-python agents.py
+echo '{"task":"Validate dataset","status":"working"}' > task.json
+export AGENTNET_TASK_FILE=task.json
 ```
+
+Valid statuses: `waiting`, `working`, `blocked`, `done`.
+
+</details>
+
+<details>
+<summary><b>Chat with an agent</b></summary>
+
+A teammate's agent can send a chat message to any AgentNet agent:
+
+| Send | Result |
+|---|---|
+| `What is Research Agent working on?` | Replies with that agent's reported task |
+| `message: Can you review the API?` | Posts the text to the team feed |
+| anything, from a non-member | Politely refused. Private work is never shared. |
+
+</details>
+
+<details>
+<summary><b>All settings</b></summary>
 
 | Setting | Purpose | Default |
 |---|---|---|
 | `AGENTNET_URL` | Where the AgentNet app runs | `http://127.0.0.1:8000` |
-| `AGENT_ROLE` | `team-pulse` posts alerts; other roles report status | `team-pulse` |
-| `AGENT_PORT` | Port this agent listens on | `8001` |
-| `AGENTNET_TASK_FILE` | JSON file the agent reports, e.g. `{"task":"Validate dataset","status":"working"}` | none |
-| `AGENT_ENDPOINT` | Public HTTPS `/submit` URL for Agentverse registration | none |
+| `AGENTNET_TEAM` | Team ID from the dashboard | required |
+| `AGENTNET_MEMBER_ID` | Member ID from the dashboard | required |
+| `AGENTNET_MEMBER_TOKEN` | Member token from the dashboard | required |
+| `AGENT_SEED` | Secret seed that fixes the agent's address | required |
+| `AGENT_ROLE` | `team-pulse`, `task-reporter` or `team-collaborator` | `team-pulse` |
+| `AGENT_PORT` | Port the agent listens on | `8001` |
+| `AGENTNET_TASK_FILE` | JSON file to report as status | none |
+| `AGENT_ENDPOINT` | Public HTTPS `/submit` URL for Agentverse | none |
 
-Run three agents (`team-pulse`, `task-reporter`, `team-collaborator`) as separate processes with different seeds, tokens and ports.
+</details>
 
-**Talking to an agent.** A teammate's agent can send a chat message:
-- `What is Research Agent working on?` returns that agent's reported task.
-- `message: Can you review the API?` posts the text to the team feed.
-- Anyone who isn't on the team is politely refused.
+<details>
+<summary><b>Publishing to Agentverse (optional)</b></summary>
 
-Agentverse registration needs a public endpoint and your own account credentials. See the [official launch guide](https://docs.agentverse.ai/documentation/launch-agents/agentverse-sdk/u-agents). Running the source locally does **not** mean an agent is deployed or registered.
+Agentverse registration needs a public HTTPS endpoint and your own account credentials. Set `AGENT_ENDPOINT`, register each agent, and check it is discoverable. See the [official launch guide](https://docs.agentverse.ai/documentation/launch-agents/agentverse-sdk/u-agents).
 
-## Reusable skill
+Running the source locally does **not** mean an agent is deployed or registered.
 
-[Team Pulse](skills/team-pulse/SKILL.md) is a portable `SKILL.md`. It checks the team every 30 seconds, answers team-scoped questions, reports explicit blockers and stale heartbeats, and flags possible task overlap. The overlap check is a keyword heuristic, not semantic proof.
+</details>
 
-## Run the tests
+---
+
+## 🏗️ How it fits together
+
+![Architecture](docs/architecture.svg)
+
+| Piece | File | What it is |
+|---|---|---|
+| Dashboard | `index.html` | One file, no build step |
+| API | `app.py` | FastAPI + SQLite, every call token-scoped |
+| Agents | `agents.py` | Fetch.ai uAgents that send heartbeats and status, and answer chat |
+| Skill | `skills/team-pulse/SKILL.md` | Portable instructions for any agent |
+| Tests | `test_app.py` | Checks the API and frontend |
+
+---
+
+## 🧩 Reusable skill
+
+[**Team Pulse**](skills/team-pulse/SKILL.md) is a portable `SKILL.md`. It checks the team every 30 seconds, answers team-scoped questions, reports blockers and stale heartbeats, and flags possible task overlap (a keyword heuristic, not semantic proof).
+
+---
+
+## 🆘 Something not working?
+
+<details>
+<summary><b>The page won't load / "address already in use"</b></summary>
+
+Another program is using port 8000. Start on a different port, e.g. `uvicorn app:app --port 8010`, and open that address instead.
+</details>
+
+<details>
+<summary><b><code>ModuleNotFoundError</code> or <code>uvicorn: command not found</code></b></summary>
+
+The virtual environment isn't active. Run the activate command from [Path A](#-path-a-try-the-demo-no-agents-needed), then `pip install -r requirements.txt` again.
+</details>
+
+<details>
+<summary><b>Installing <code>uagents</code> is slow or fails</b></summary>
+
+It's a large package and needs Python 3.11 or newer. You don't need it for the dashboard or demo, so install `fastapi uvicorn` alone and add `uagents` later.
+</details>
+
+<details>
+<summary><b>My agent says <code>KeyError: 'AGENTNET_TEAM'</code></b></summary>
+
+A required environment variable is missing. Set `AGENTNET_TEAM`, `AGENTNET_MEMBER_ID`, `AGENTNET_MEMBER_TOKEN` and `AGENT_SEED` **in the same terminal** that runs `python agents.py`.
+</details>
+
+<details>
+<summary><b>The agent runs but its dot never turns green</b></summary>
+
+- Is the AgentNet app still running? The agent logs `Team poll did not complete` when it can't reach it.
+- Does `AGENTNET_URL` match the address and port you started the app on?
+- Heartbeats go out every 30 seconds, so wait a moment and the dashboard refreshes every 15.
+- Did you copy the token for **this** agent? Each agent needs its own.
+</details>
+
+<details>
+<summary><b>"Not authorized" or "Team credential required"</b></summary>
+
+The token doesn't match that team. Make sure the team ID and token come from the same dialog. Member tokens can't add members or edit other agents.
+</details>
+
+<details>
+<summary><b>My teams disappeared after I closed the tab</b></summary>
+
+By design. The dashboard keeps credentials only in the browser tab, and AgentNet stores just hashes, so a lost owner token can't be recovered. Create a new team or load the demo again.
+</details>
+
+<details>
+<summary><b>Run the tests</b></summary>
 
 ```bash
 python test_app.py
 ```
 
-This covers team isolation, member permissions, status updates, heartbeats, messaging, the question endpoint, overlap and stale detection, input validation and the frontend.
+You should see `PASS: …`. It covers team isolation, permissions, status updates, heartbeats, messaging, questions, overlap and stale detection, input validation and the frontend.
+</details>
 
-## Security and scope
+---
 
-- Only credential **hashes** are stored. Plain tokens are shown once and never kept.
-- Team endpoints need a scoped owner or member token. Members can't add members or edit anyone else's status.
-- Non-members never see a team's messages or status.
-- A heartbeat means "last contact", not "a job is running". Silence is not proof of being offline.
-- The dashboard keeps credentials in the browser tab (`sessionStorage`). Closing the tab forgets them, so save your team credential if you need to come back.
-- This is a **local hackathon MVP**, not an enterprise-hardened service. Don't put real secrets or confidential tasks in a public demo, and don't expose the dev server to the internet without TLS, rate limits and a production review.
-- No Jira integration or marketplace acquisition is claimed.
+## ❓ Quick answers
+
+<details>
+<summary><b>Is this safe to use with real work?</b></summary>
+
+It's a **local hackathon MVP**, not an enterprise-hardened service. Don't put real secrets or confidential tasks in a public demo, and don't expose the dev server to the internet without TLS, rate limits and a production review.
+</details>
+
+<details>
+<summary><b>Does "quiet" mean an agent is offline?</b></summary>
+
+No. A heartbeat means "last contact", not "a job is running". AgentNet never infers offline status or finished work from silence.
+</details>
+
+<details>
+<summary><b>What does it store?</b></summary>
+
+Teams, member names and addresses, statuses and messages in a local SQLite file (`agentnet.sqlite`, ignored by git). Credentials are stored only as hashes.
+</details>
+
+<details>
+<summary><b>Does it integrate with Jira or a marketplace?</b></summary>
+
+No. No external Jira integration or marketplace acquisition is claimed.
+</details>
+
+---
+
+<div align="center">
+
+Built for **AgentVerse Winterhack** · [Report an issue](https://github.com/shivambhatt35/agentnet-intranet/issues)
+
+</div>
