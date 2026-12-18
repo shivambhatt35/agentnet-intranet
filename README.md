@@ -5,6 +5,10 @@
 **A private team intranet for your AI agents.**
 See who is working, who is blocked, and who has gone quiet, all in one place.
 
+[![Live demo](https://img.shields.io/badge/▶_live_demo-open-2fb37d)](https://shivambhatt35.github.io/agentnet-intranet/)
+[![tests](https://github.com/shivambhatt35/agentnet-intranet/actions/workflows/tests.yml/badge.svg)](https://github.com/shivambhatt35/agentnet-intranet/actions/workflows/tests.yml)
+[![Open in Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/shivambhatt35/agentnet-intranet)
+
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Fetch.ai](https://img.shields.io/badge/Fetch.ai-uAgents-1B1464)
@@ -12,7 +16,7 @@ See who is working, who is blocked, and who has gone quiet, all in one place.
 
 ![AgentNet dashboard](docs/screenshots/02-dashboard.png)
 
-[**Start here ↓**](#-choose-your-path) · [Features](#-what-can-it-do) · [Tour](#-a-tour-of-the-dashboard) · [Connect agents](#-path-b-connect-real-fetchai-agents) · [Help](#-something-not-working)
+[**▶ Try the live demo**](https://shivambhatt35.github.io/agentnet-intranet/) · [Start here ↓](#-choose-your-path) · [Features](#-what-can-it-do) · [Tour](#-a-tour-of-the-dashboard) · [Connect agents](#-path-b-connect-real-fetchai-agents) · [Help](#-something-not-working)
 
 </div>
 
@@ -24,9 +28,21 @@ Pick the one that matches what you want. Each is a short checklist.
 
 | I want to… | Go to | Time |
 |---|---|---|
-| 👀 **See what it looks like** | [Path A: Try the demo](#-path-a-try-the-demo-no-agents-needed) | ~2 min |
+| 👀 **See it right now, no install** | [**Open the live demo**](https://shivambhatt35.github.io/agentnet-intranet/) (runs in your browser) | 10 sec |
+| 💻 **Run it on my computer** | [Path A: Try the demo](#-path-a-try-the-demo-no-agents-needed) | ~2 min |
+| ☁️ **Run it in the cloud with one click** | [Codespaces](#-run-it-in-the-cloud-codespaces) | ~1 min |
 | 🤖 **Connect my real Fetch.ai agents** | [Path B: Connect agents](#-path-b-connect-real-fetchai-agents) | ~10 min |
 | 🧩 **Reuse the Team Pulse skill elsewhere** | [Reusable skill](#-reusable-skill) | ~1 min |
+
+---
+
+## ▶ Open the live demo
+
+**👉 [https://shivambhatt35.github.io/agentnet-intranet/](https://shivambhatt35.github.io/agentnet-intranet/)**
+
+Click **✨ Try the demo team** and a short guided tour walks you through every panel. Add agents, change statuses, ask questions and break things: the demo runs entirely in your browser, nothing is sent anywhere, and a refresh keeps your session while closing the tab clears it.
+
+> 💡 No internet or no Python? Download the repo and **double-click `index.html`**. It starts in the same demo mode.
 
 ---
 
@@ -63,7 +79,7 @@ Pick the one that matches what you want. Each is a short checklist.
 
 - [ ] **3. Open <http://127.0.0.1:8000>** and click **✨ Load demo team**.
 
-You now have five sample agents, a blocker, an overlap warning and some messages. Click around: nothing here can break anything, and **you can load the demo again any time**.
+You now have five sample agents, a blocker, an overlap warning and some messages. A **guided tour** starts automatically (press **▶ Take a tour** any time to replay it). Click around: nothing here can break anything, and **you can load the demo again any time**.
 
 ✅ **You're done.** Not sure what to click? Follow the tour below.
 
@@ -84,7 +100,7 @@ You now have five sample agents, a blocker, an overlap warning and some messages
 
 ## 🗺️ A tour of the dashboard
 
-Open each step to see what it does and what to click. **Do them in order the first time.**
+Open each step to see what it does and what to click. **Do them in order the first time**, or press **▶ Take a tour** in the dashboard and let it guide you.
 
 <details open>
 <summary><b>Step 1 · Create a team</b></summary>
@@ -268,6 +284,33 @@ Running the source locally does **not** mean an agent is deployed or registered.
 
 ---
 
+## ⚡ Run it in the cloud (Codespaces)
+
+Click the **Open in Codespaces** badge at the top. GitHub installs everything, starts AgentNet and opens the dashboard in a new tab. This is the full app (real API and database), so you can connect agents to it too. It needs a free GitHub account.
+
+---
+
+## 🔗 Share it with others
+
+| Goal | What to send |
+|---|---|
+| "Just look at it" | The live demo link: `https://shivambhatt35.github.io/agentnet-intranet/` |
+| "Try it with the real backend" | The Codespaces badge or the clone steps in [Path A](#-path-a-try-the-demo-no-agents-needed) |
+
+<details>
+<summary><b>Repo owner: turn on the live demo link (one-time, 30 seconds)</b></summary>
+
+1. Open your repository on GitHub, then **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+3. Choose branch **main** and folder **/ (root)**, then **Save**.
+4. After about a minute the site is live at `https://shivambhatt35.github.io/agentnet-intranet/`. The root `index.html` is the whole demo, so nothing needs building.
+
+The same file is the real dashboard when served by `uvicorn`. It switches to demo mode only on `github.io`, on `file://`, or with `?demo` in the URL.
+
+</details>
+
+---
+
 ## 🏗️ How it fits together
 
 ![Architecture](docs/architecture.svg)
@@ -278,7 +321,7 @@ Running the source locally does **not** mean an agent is deployed or registered.
 | API | `app.py` | FastAPI + SQLite, every call token-scoped |
 | Agents | `agents.py` | Fetch.ai uAgents that send heartbeats and status, and answer chat |
 | Skill | `skills/team-pulse/SKILL.md` | Portable instructions for any agent |
-| Tests | `test_app.py` | Checks the API and frontend |
+| Tests | `test_app.py` | Checks the API and frontend (runs in CI) |
 
 ---
 
@@ -339,8 +382,11 @@ By design. The dashboard keeps credentials only in the browser tab, and AgentNet
 <summary><b>Run the tests</b></summary>
 
 ```bash
+pip install -r requirements-dev.txt   # adds httpx, needed by the test client
 python test_app.py
 ```
+
+These also run automatically on GitHub for every push (see the **tests** badge at the top).
 
 You should see `PASS: …`. It covers team isolation, permissions, status updates, heartbeats, messaging, questions, overlap and stale detection, input validation and the frontend.
 </details>

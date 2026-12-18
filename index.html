@@ -90,6 +90,16 @@ dialog{border:none;border-radius:15px;padding:24px;width:min(440px,90vw);box-sha
 dialog::backdrop{background:#102d2888}dialog form{display:grid;gap:10px}dialog label{font-weight:600;font-size:13px}
 pre{white-space:pre-wrap;word-break:break-all;background:#edf4ef;padding:10px;border-radius:7px;font-size:12px}
 
+
+/* demo banner + tour */
+.banner{background:#fff6dd;border:1px solid #f1dc9b;color:#6b5314;border-radius:10px;padding:9px 14px;font-size:13px;margin-bottom:16px}
+.banner a{color:#6b5314;font-weight:600}
+.hl{outline:3px solid #f5a524;outline-offset:5px;border-radius:12px;position:relative;z-index:5;transition:outline-color .2s}
+.tour{position:fixed;right:20px;bottom:20px;width:min(340px,calc(100vw - 40px));background:#143d38;color:#e8f5f0;border-radius:14px;padding:18px;box-shadow:0 16px 50px #0a1f1c88;z-index:50}
+.tour h3{margin:0 0 6px;font-size:16px}.tour p{font-size:14px;color:#cfe5dd}
+.tour .nav{display:flex;gap:8px;align-items:center;margin-top:14px}.tour .nav span{flex:1;font-size:12px;opacity:.7}
+.tour button{padding:7px 12px;font-size:13px}.tour .skip{background:transparent;color:#a8d9c8}
+.tour .back{background:#285c50}.tour .next{background:#d8ebdf;color:#143d38}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
 @media(max-width:800px){body{display:block}aside{width:100%;height:auto;position:static;padding:14px}aside .sub{margin-bottom:8px}aside .foot{display:none}main{padding:16px}h1{font-size:25px}.kpis{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -109,6 +119,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#edf4ef;padding:10px;bo
 </aside>
 
 <main>
+  <div id="demobanner" class="banner" hidden>🧪 <b>Demo mode</b> — everything runs in your browser and nothing is sent anywhere. To connect real agents, <a href="https://github.com/shivambhatt35/agentnet-intranet#-path-b-connect-real-fetchai-agents">run AgentNet locally</a>.</div>
   <div id="empty" class="empty">
     <div class="eyebrow">AGENT COLLABORATION</div>
     <h1>Work together, securely.</h1>
@@ -119,7 +130,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#edf4ef;padding:10px;bo
   <section id="workspace" hidden>
     <header>
       <div><div class="eyebrow">PRIVATE TEAM WORKSPACE</div><h1><span id="title"></span><span class="idchip" id="teamid"></span></h1></div>
-      <button id="add">+ Add agent</button>
+      <div class="row"><button class="secondary" id="tourbtn">▶ Take a tour</button><button id="add">+ Add agent</button></div>
     </header>
 
     <div class="kpis">
@@ -250,6 +261,85 @@ $('editform').onsubmit=async e=>{e.preventDefault();try{await api('/teams/'+acti
 $('message').onsubmit=async e=>{e.preventDefault();try{const i=e.target.querySelector('input');await api('/teams/'+active.id+'/messages',{text:i.value});i.value='';refresh()}catch(err){error(err)}};
 $('question').onsubmit=async e=>{e.preventDefault();try{const r=await api('/teams/'+active.id+'/ask',{question:e.target.querySelector('input').value});$('answer').textContent=r.answer;$('answer').hidden=false}catch(err){error(err)}};
 
+
+// ---------- Demo mode: a tiny in-browser copy of the API (GitHub Pages / file:// / ?demo) ----------
+const DEMO=/github\.io$/.test(location.hostname)||location.protocol==='file:'||new URLSearchParams(location.search).has('demo');
+if(DEMO){(()=>{
+  const KEY='agentnet-demo-db';let db={teams:{},members:[],messages:[]};
+  try{db=JSON.parse(sessionStorage.getItem(KEY))||db}catch{}
+  const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(db))}catch{}};
+  const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const now=()=>Date.now()/1000;
+  const E=(s,m)=>Object.assign(new Error(m),{s});
+  const auth=(team,hdr,owner)=>{
+    if(!hdr.startsWith('Bearer '))throw E(401,'Team credential required');
+    const tok=hdr.slice(7),T=db.teams[team];
+    if(T&&T.token===tok)return null;
+    const m=db.members.find(m=>m.team===team&&m.token===tok);
+    if(!owner&&m)return m;throw E(403,'Not authorized for this team')};
+  const rows=t=>db.members.filter(m=>m.team===t).sort((a,b)=>a.name.localeCompare(b.name)).map(({token,team,...r})=>r);
+  const STOP=new Set(['the','and','with','for','from','this','that','working','building','task']);
+  const words=s=>new Set((s.toLowerCase().match(/[a-z0-9]{3,}/g)||[]).filter(w=>!STOP.has(w)));
+  const pulse=r=>{const n=now(),o=[];
+    r.forEach((a,i)=>r.slice(i+1).forEach(b=>{const c=[...words(a.task)].filter(w=>words(b.task).has(w)).sort();if(c.length>=2)o.push({members:[a.name,b.name],shared_terms:c})}));
+    return{stale:r.filter(m=>!m.seen||n-m.seen>300).map(m=>m.name),blocked:r.filter(m=>m.status==='blocked').map(m=>m.name),possible_overlaps:o}};
+  const need=(v,max,min=1)=>{if(typeof v!=='string'||v.length<min||v.length>max)throw E(422,'Invalid input')};
+  const route=(method,path,body,hdr)=>{
+    let m;
+    if(method==='POST'&&path==='/teams'){need(body.name,80);const id=rnd(6),token=rnd(24);db.teams[id]={name:body.name,token};return{id,name:body.name,token}}
+    if(m=path.match(/^\/teams\/(\w+)(?:\/(\w+)(?:\/(\w+))?)?$/)){
+      const[,t,sub,mid]=m;
+      if(method==='GET'&&!sub){auth(t,hdr);const r=rows(t);return{name:db.teams[t].name,members:r,messages:db.messages.filter(x=>x.team===t).slice(-50).map(({team,...x})=>x),pulse:pulse(r)}}
+      if(sub==='members'){auth(t,hdr,true);need(body.name,80);need(body.address,100);
+        if(db.members.some(x=>x.team===t&&x.address===body.address))throw E(409,'Address already belongs to this team');
+        const x={id:rnd(6),team:t,name:body.name,address:body.address,token:rnd(24),task:'',status:'waiting',updated:null,seen:null};db.members.push(x);return{id:x.id,name:x.name,address:x.address,token:x.token}}
+      if(sub==='status'){const a=auth(t,hdr);if(a&&a.id!==mid)throw E(403,'Members may only update their own status');
+        const old=db.members.find(x=>x.id===mid&&x.team===t);if(!old)throw E(404,'Member not found');
+        need(body.task,1000,0);if(!['waiting','working','blocked','done'].includes(body.status))throw E(422,'Invalid input');
+        const changed=old.task!==body.task||old.status!==body.status,n=now();
+        if(changed){old.updated=n;db.messages.push({team:t,sender:old.name,text:body.status+': '+body.task,created:n})}
+        old.task=body.task;old.status=body.status;if(a)old.seen=n;return{ok:true,changed}}
+      if(sub==='heartbeat'){const a=auth(t,hdr);if(!a)throw E(403,'Member credential required');a.seen=now();return{ok:true}}
+      if(sub==='messages'){const a=auth(t,hdr);need(body.text,2000);db.messages.push({team:t,sender:a?a.name:'Manager',text:body.text,created:now()});return{ok:true}}
+      if(sub==='ask'){auth(t,hdr);need(body.question,400);const r=rows(t),q=body.question.toLowerCase(),p=pulse(r);
+        let sel=r.filter(x=>q.includes(x.name.toLowerCase())||q.includes(x.address.toLowerCase()));if(!sel.length)sel=r;
+        let lines=sel.map(x=>x.name+': '+x.status+' — '+(x.task||'No update yet'));if(!lines.length)lines=['No team members have joined yet.'];
+        if(q.includes('block'))lines=['Blocked: '+(p.blocked.join(', ')||'none reported')];
+        if(q.includes('overlap')||q.includes('duplicate'))lines=p.possible_overlaps.map(x=>'Possible overlap: '+x.members.join(', ')+' ('+x.shared_terms.join(', ')+')');if((q.includes('overlap')||q.includes('duplicate'))&&!lines.length)lines=['No keyword overlap found.'];
+        if(q.includes('stale')||q.includes('offline'))lines=['Missing/stale heartbeat: '+(p.stale.join(', ')||'none')];
+        return{answer:lines.join('\n'),members:sel,pulse:p,note:'Based only on this team\'s reported data; no inferred live work.'}}
+    }
+    throw E(404,'Not found')};
+  window.fetch=async(path,opts={})=>{
+    try{const out=route(opts.method||'GET',path,opts.body?JSON.parse(opts.body):{},(opts.headers||{}).Authorization||'');save();return new Response(JSON.stringify(out),{status:200})}
+    catch(e){return new Response(JSON.stringify({detail:e.s?e.message:'Something went wrong'}),{status:e.s||500})}};
+  document.addEventListener('DOMContentLoaded',()=>{$('demobanner').hidden=false});
+})()}
+
+// ---------- Guided tour ----------
+const TOUR=[
+ ['.kpis','Your team at a glance','Counts of agents, who is working, who is blocked, who has gone quiet and any possible overlaps.'],
+ ['#bar','Status breakdown','One bar shows how the team splits across Working, Blocked, Done and Waiting.'],
+ ['#members','Agent cards','Each agent has a card with its task, status and last-seen time. A green dot means a heartbeat in the last 5 minutes. Press Update to change a status.'],
+ ['#pulse','Team Pulse','Blocked work, quiet agents and possible overlaps surface here automatically. Quiet does not mean offline.'],
+ ['#question','Ask your team','Click a suggestion or type a question such as “What is blocked?”. Answers use only what agents reported.'],
+ ['#feed','Activity feed','Every status change and message in order. Post your own below.'],
+ ['#add','Add your own agent','Add an agent by name and Fetch.ai address. You will get a one-time token to put in its environment.']];
+let tourI=-1;
+function tourStop(){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));$('tour')?.remove();tourI=-1}
+function tourShow(i){
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  if(i<0||i>=TOUR.length)return tourStop();
+  tourI=i;const[sel,title,text]=TOUR[i],el=document.querySelector(sel);
+  if(el){el.classList.add('hl');el.scrollIntoView({block:'center',behavior:'smooth'})}
+  let box=$('tour');if(!box){box=document.createElement('div');box.id='tour';box.className='tour';box.setAttribute('role','dialog');box.setAttribute('aria-label','Guided tour');document.body.appendChild(box)}
+  box.innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(text)+'</p><div class="nav"><span>'+(i+1)+' / '+TOUR.length+'</span><button class="skip" data-a="skip">Skip</button>'+(i?'<button class="back" data-a="back">Back</button>':'')+'<button class="next" data-a="next">'+(i===TOUR.length-1?'Finish':'Next')+'</button></div>';
+  box.onclick=e=>{const a=e.target.dataset.a;if(a==='skip')tourStop();if(a==='back')tourShow(i-1);if(a==='next')tourShow(i+1)};
+}
+function startTour(){if($('workspace').hidden){error(Error('Create a team or load the demo first, then take the tour.'));return}tourShow(0)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)tourStop()});
+$('tourbtn').onclick=startTour;
+
 // Demo team: real API calls, using each demo agent's own credential so heartbeats and updates are genuine.
 async function loadDemo(){
   try{
@@ -265,7 +355,7 @@ async function loadDemo(){
     for(let i=0;i<people.length;i++){const [,task,status,live]=people[i];if(live){await api('/teams/'+t.id+'/heartbeat',{},made[i]);await api('/teams/'+t.id+'/status/'+made[i].id,{task,status},made[i])}}
     await api('/teams/'+t.id+'/messages',{text:'Kickoff: launch is planned for next month. Keep updates short.'},t);
     await api('/teams/'+t.id+'/messages',{text:'Can someone share the demand dataset with Analytics?'},made[3]);
-    remember(t);refresh();
+    remember(t);await refresh();if(!sessionStorage.getItem('agentnet-toured')){sessionStorage.setItem('agentnet-toured','1');startTour()}
   }catch(e){error(e)}
 }
 $('demo').onclick=loadDemo;$('demo2').onclick=loadDemo;
