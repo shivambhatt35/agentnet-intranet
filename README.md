@@ -242,7 +242,7 @@ Each item follows the fixed schema described under *Structured data* below. Chec
 <details>
 <summary><b>📦 Structured data: the exact shape of every card</b></summary>
 
-Every item, from the API, the agent, the CLI and the ⬇ buttons, has **exactly the same fields**. Fields that don't apply are `null` or `[]`.
+Every item, from the API, the agent, the CLI and the ⬇ buttons, has **exactly the same fields**. Fields that don't apply are `null` or `[]`. (The values in this example are illustrative.)
 
 ```json
 {
