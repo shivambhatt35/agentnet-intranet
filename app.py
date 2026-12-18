@@ -3,7 +3,7 @@ import os, sqlite3, secrets, hashlib, re, time
 from contextlib import closing
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Header
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 import feed as discover
 
@@ -117,11 +117,19 @@ def saved_prefs(c,token):
     return {"kind":r["kind"],"topics":r["topics"].split(",")} if r else {"kind":"papers","topics":["ai"]}
 def check_kind(kind):
     if kind not in discover.KINDS: raise HTTPException(422,"kind must be papers or projects")
-@app.get("/feed")
-def feed(kind:str="papers",topic:str="ai",limit:int=8):
-    """Public, read-only. topic may be comma-separated, e.g. ai,robotics."""
+@app.get("/feed",response_model=discover.FeedResponse)
+def feed(kind:str="papers",topic:str="ai",limit:int=8,format:str="json"):
+    """Public, read-only. topic may be comma-separated, e.g. ai,robotics. format: json (default), jsonl or csv."""
     check_kind(kind)
-    return discover.get_feed(kind,discover.clean_topics(topic),max(1,min(limit,20)))
+    if format not in ("json","jsonl","csv"): raise HTTPException(422,"format must be json, jsonl or csv")
+    f=discover.get_feed(kind,discover.clean_topics(topic),max(1,min(limit,20)))
+    if format=="csv": return PlainTextResponse(discover.to_csv(f),media_type="text/csv; charset=utf-8",headers={"Content-Disposition":"attachment; filename=discover.csv"})
+    if format=="jsonl": return PlainTextResponse(discover.to_jsonl(f),media_type="application/x-ndjson; charset=utf-8")
+    return f
+@app.get("/feed/schema")
+def feed_schema():
+    """JSON Schema for the feed response (what every item looks like)."""
+    return discover.FeedResponse.model_json_schema()
 @app.get("/teams/{t}/preferences")
 def get_prefs(t:str,authorization:str=Header(default="")):
     with closing(db()) as c:
@@ -133,7 +141,7 @@ def set_prefs(t:str,data:Prefs,authorization:str=Header(default="")):
         authorize(c,t,authorization)
         c.execute("INSERT OR REPLACE INTO prefs VALUES(?,?,?,?)",(digest(authorization[7:]),t,data.kind,",".join(topics)))
     return {"kind":data.kind,"topics":topics}
-@app.get("/teams/{t}/feed")
+@app.get("/teams/{t}/feed",response_model=discover.FeedResponse)
 def team_feed(t:str,kind:str="",topic:str="",limit:int=8,authorization:str=Header(default="")):
     """Same as /feed, but defaults to this credential's saved choices."""
     with closing(db()) as c:

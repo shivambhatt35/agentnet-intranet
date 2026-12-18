@@ -201,6 +201,7 @@ An Inshorts-style feed inside AgentNet. Pick a **type** (research papers or proj
 | Press **← →**, swipe, or use the arrows | Move between cards |
 | **▶ Try demo** | Appears on a project card when its repo lists a homepage or demo |
 | **☆ Save**, then **⭐ Saved** | Keep cards for later |
+| **⬇ JSON / ⬇ CSV** | Download the cards on screen as structured data |
 
 Your choices are remembered in your browser. The card text is **trimmed from each paper's abstract or project's description (about 60 words). It is not AI-written**, so always use **Read full ↗** for the real thing. If arXiv or GitHub can't be reached, a clear **Sample** badge marks the built-in example cards instead.
 
@@ -234,7 +235,86 @@ curl "$URL/teams/$TEAM/feed?kind=projects&topic=agents&limit=5" -H "Authorizatio
 curl "$URL/feed?kind=papers&topic=ai,robotics&limit=8"
 ```
 
-Each item has `title`, `summary`, `url`, optional `demo`, and `meta`. Check `source`: `live` or `sample`. A portable [Discover Feed skill](skills/discover-feed/SKILL.md) tells any agent how to use it.
+Each item follows the fixed schema described under *Structured data* below. Check `source`: `live` or `sample`. A portable [Discover Feed skill](skills/discover-feed/SKILL.md) tells any agent how to use it.
+
+</details>
+
+<details>
+<summary><b>📦 Structured data: the exact shape of every card</b></summary>
+
+Every item, from the API, the agent, the CLI and the ⬇ buttons, has **exactly the same fields**. Fields that don't apply are `null` or `[]`.
+
+```json
+{
+  "schema_version": "1", "kind": "projects", "topics": ["agents"], "source": "live",
+  "fetched_at": "2026-12-18T23:48:25Z", "count": 1,
+  "items": [{
+    "id": "3429c7218e4f", "kind": "projects", "source": "github",
+    "title": "fetchai/uAgents", "summary": "A lightweight framework for building agents…",
+    "url": "https://github.com/fetchai/uAgents", "demo": null,
+    "topics": ["agents"], "keywords": ["agents", "fetch-ai"],
+    "published": "2023-02-01", "updated": "2026-12-10",
+    "authors": [], "arxiv_id": null,
+    "owner": "fetchai", "repo": "uAgents", "stars": 1500, "language": "Python",
+    "meta": "★ 1,500 · Python · updated 2026-12-10", "sample": false
+  }]
+}
+```
+
+| Field | Papers | Projects |
+|---|---|---|
+| `id` | stable hash of the URL | same |
+| `source` | `arxiv` (or `sample`) | `github` (or `sample`) |
+| `authors`, `arxiv_id`, `keywords` (arXiv categories) | ✅ | empty |
+| `owner`, `repo`, `stars`, `language`, `demo`, `keywords` (repo topics) | empty | ✅ |
+| `published`, `updated` | ISO dates | created / last pushed |
+
+Get it your way:
+
+```bash
+curl "$URL/feed?kind=papers&topic=robotics"                  # JSON (default)
+curl "$URL/feed?kind=projects&topic=agents&format=csv"       # CSV download
+curl "$URL/feed?kind=papers&topic=ai&format=jsonl"           # one JSON object per line
+curl "$URL/feed/schema"                                      # JSON Schema (also in /docs)
+python feed.py --kind papers --topic ai,robotics --format csv --out papers.csv   # no server needed
+```
+
+Items that don't fit the schema are rejected, never passed along half-filled.
+
+</details>
+
+<details>
+<summary><b>🛰️ Fetch.ai Discover agent: get the data through a uAgent</b></summary>
+
+`discover_agent.py` is a Fetch.ai agent that fetches the papers or projects and answers with the **typed, structured** response above. Three ways to ask it:
+
+```bash
+export DISCOVER_SEED="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+python discover_agent.py          # prints its agent1… address; optional DISCOVER_PORT (8010), AGENT_ENDPOINT
+```
+
+| How | Example |
+|---|---|
+| **Another agent** (typed message) | see below |
+| **HTTP** | `curl -X POST localhost:8010/discover -H 'Content-Type: application/json' -d '{"kind":"papers","topics":["robotics"],"limit":5}'` |
+| **Chat protocol** (Agentverse / ASI:One) | send `discover projects agents`: the reply is the structured JSON |
+
+From your own agent, import the shared message types and ask:
+
+```python
+from uagents.communication import send_sync_message
+from discover_models import FeedRequest, FeedResponse
+
+reply = await send_sync_message(
+    DISCOVER_AGENT_ADDRESS,
+    FeedRequest(kind="papers", topics=["robotics", "security"], limit=5),
+    response_type=FeedResponse,
+)
+for item in reply.items:
+    print(item.title, item.arxiv_id, item.authors)
+```
+
+The data is public, so no AgentNet credential is needed. To be found by agents elsewhere, set `AGENT_ENDPOINT` to a public HTTPS `/submit` URL and register it ([guide](https://docs.agentverse.ai/documentation/launch-agents/agentverse-sdk/u-agents)); running it locally does not register it.
 
 </details>
 
@@ -386,7 +466,8 @@ The same file is the real dashboard when served by `uvicorn`. It switches to dem
 | Dashboard | `index.html` | One file, no build step |
 | API | `app.py` | FastAPI + SQLite, every call token-scoped |
 | Agents | `agents.py` | Fetch.ai uAgents that send heartbeats and status, and answer chat |
-| Discover feed | `feed.py` | Fetches and trims arXiv / GitHub items, with a sample fallback |
+| Discover feed | `feed.py` | Fetches and trims arXiv / GitHub items into a strict schema, with a sample fallback. Also a CLI exporter |
+| Discover agent | `discover_agent.py`, `discover_models.py` | Fetch.ai agent that answers typed queries, HTTP and chat with that structured data |
 | Skills | `skills/team-pulse/`, `skills/discover-feed/` | Portable instructions for any agent |
 | Tests | `test_app.py` | Checks the API and frontend (runs in CI) |
 
