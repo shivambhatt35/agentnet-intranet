@@ -3,8 +3,9 @@ import os, sqlite3, secrets, hashlib, re, time
 from contextlib import closing
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Header
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
+import feed as discover
 
 DB=os.getenv("AGENTNET_DB","agentnet.sqlite")
 app=FastAPI(title="AgentNet")
@@ -14,7 +15,8 @@ def db():
     c.execute("PRAGMA foreign_keys=ON")
     c.executescript("""CREATE TABLE IF NOT EXISTS teams(id TEXT PRIMARY KEY,name TEXT NOT NULL,token TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS members(id TEXT PRIMARY KEY,team TEXT NOT NULL REFERENCES teams(id),name TEXT NOT NULL,address TEXT NOT NULL,token TEXT NOT NULL,task TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'waiting',updated REAL,seen REAL,UNIQUE(team,address));
-    CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY,team TEXT NOT NULL,sender TEXT NOT NULL,text TEXT NOT NULL,created REAL NOT NULL);""")
+    CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY,team TEXT NOT NULL,sender TEXT NOT NULL,text TEXT NOT NULL,created REAL NOT NULL);
+    CREATE TABLE IF NOT EXISTS prefs(key TEXT PRIMARY KEY,team TEXT NOT NULL,kind TEXT NOT NULL,topics TEXT NOT NULL);""")
     return c
 def authorize(c,team,token,owner=False):
     if not token.startswith("Bearer "): raise HTTPException(401,"Team credential required")
@@ -105,3 +107,45 @@ def ask(t:str,data:Query,authorization:str=Header(default="")):
     if "overlap" in q or "duplicate" in q: lines=["Possible overlap: "+", ".join(x["members"])+" ("+", ".join(x["shared_terms"])+")" for x in p["possible_overlaps"]] or ["No keyword overlap found."]
     if "stale" in q or "offline" in q: lines=["Missing/stale heartbeat: "+(", ".join(p["stale"]) or "none")]
     return {"answer":"\n".join(lines),"members":selected,"pulse":p,"note":"Based only on this team's reported data; no inferred live work."}
+
+# ---- Discover: short summaries of recent papers / projects ----
+class Prefs(BaseModel):
+    kind:str=Field(pattern="^(papers|projects)$")
+    topics:list[str]=Field(min_length=1,max_length=5)
+def saved_prefs(c,token):
+    r=c.execute("SELECT kind,topics FROM prefs WHERE key=?",(digest(token[7:]),)).fetchone()
+    return {"kind":r["kind"],"topics":r["topics"].split(",")} if r else {"kind":"papers","topics":["ai"]}
+def check_kind(kind):
+    if kind not in discover.KINDS: raise HTTPException(422,"kind must be papers or projects")
+@app.get("/feed",response_model=discover.FeedResponse)
+def feed(kind:str="papers",topic:str="ai",limit:int=8,format:str="json"):
+    """Public, read-only. topic may be comma-separated, e.g. ai,robotics. format: json (default), jsonl or csv."""
+    check_kind(kind)
+    if format not in ("json","jsonl","csv"): raise HTTPException(422,"format must be json, jsonl or csv")
+    f=discover.get_feed(kind,discover.clean_topics(topic),max(1,min(limit,20)))
+    if format=="csv": return PlainTextResponse(discover.to_csv(f),media_type="text/csv; charset=utf-8",headers={"Content-Disposition":"attachment; filename=discover.csv"})
+    if format=="jsonl": return PlainTextResponse(discover.to_jsonl(f),media_type="application/x-ndjson; charset=utf-8")
+    return f
+@app.get("/feed/schema")
+def feed_schema():
+    """JSON Schema for the feed response (what every item looks like)."""
+    return discover.FeedResponse.model_json_schema()
+@app.get("/teams/{t}/preferences")
+def get_prefs(t:str,authorization:str=Header(default="")):
+    with closing(db()) as c:
+        authorize(c,t,authorization); return saved_prefs(c,authorization)
+@app.post("/teams/{t}/preferences")
+def set_prefs(t:str,data:Prefs,authorization:str=Header(default="")):
+    topics=discover.clean_topics(data.topics)
+    with closing(db()) as c,c:
+        authorize(c,t,authorization)
+        c.execute("INSERT OR REPLACE INTO prefs VALUES(?,?,?,?)",(digest(authorization[7:]),t,data.kind,",".join(topics)))
+    return {"kind":data.kind,"topics":topics}
+@app.get("/teams/{t}/feed",response_model=discover.FeedResponse)
+def team_feed(t:str,kind:str="",topic:str="",limit:int=8,authorization:str=Header(default="")):
+    """Same as /feed, but defaults to this credential's saved choices."""
+    with closing(db()) as c:
+        authorize(c,t,authorization); p=saved_prefs(c,authorization)
+    kind=kind or p["kind"]; check_kind(kind)
+    topics=discover.clean_topics(topic) if topic else p["topics"]
+    return discover.get_feed(kind,topics,max(1,min(limit,20)))

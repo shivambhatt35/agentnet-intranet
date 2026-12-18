@@ -1,25 +1,965 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgentNet — Team workspace</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentNet — Team workspace</title>
 <style>
-:root{font:15px system-ui,sans-serif;color:#182e30;background:#f6f8f6;--green:#176b5d;--line:#e2e8e4}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{border:0;background:var(--green);color:white;border-radius:8px;padding:11px 15px;cursor:pointer;font-weight:600}button.secondary{background:#e7efea;color:#165e51}input,select{width:100%;border:1px solid #d6e1d9;border-radius:8px;padding:10px;background:white;color:#203b37}button:hover{filter:brightness(.94)}aside{width:250px;background:#143d38;color:#e1f0eb;min-height:100vh;padding:28px 18px;position:sticky;top:0;height:100vh}body{display:flex}.brand{font-size:25px;letter-spacing:-1px;font-weight:750}.brand span{color:#a8d9c8}.sub{font-size:12px;opacity:.7;margin:6px 0 32px}.team{display:block;width:100%;text-align:left;background:transparent;margin:5px 0;color:#d4e9e2}.team.active{background:#285c50}.team:hover{background:#285c50}aside label{font-size:11px;letter-spacing:1.5px;opacity:.7}aside form{margin-top:14px;display:flex;gap:6px;flex-wrap:wrap}aside input{background:#1c4a43;border-color:#437367;color:#fff}aside input::placeholder{color:#bad3cb}aside button{background:#d8ebdf;color:#194b41}main{flex:1;min-width:0;padding:32px;max-width:1400px}header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:24px}h1{font-size:34px;letter-spacing:-1.5px;margin:0}h2{font-size:17px;margin:0}p{line-height:1.5}.muted{color:#748981;font-size:13px}.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:21px;margin-bottom:18px}.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.member{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:13px 0}.avatar{height:38px;width:38px;display:grid;place-items:center;border-radius:12px;background:#dceee5;color:#176b5d;font-weight:700;flex-shrink:0}.member .details{flex:1;min-width:0}.task{overflow-wrap:anywhere;font-size:13px;color:#557269;margin-top:4px}.tag{font-size:11px;border-radius:20px;padding:4px 9px;background:#e8eeea;color:#556c61}.tag.working{background:#d8f0e5;color:#216d50}.tag.blocked{background:#ffebdf;color:#a54b26}.tag.done{background:#d9edff;color:#245a86}.row{display:flex;gap:8px;align-items:center}.msg{padding:11px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}.msg p{margin:5px 0}.feed{max-height:380px;overflow:auto}.ask{background:#e9f3ee;border-radius:10px;padding:15px;white-space:pre-wrap;margin-top:12px;font-size:14px}.notice{color:#a45830;background:#fff1e4;border-radius:8px;padding:10px;margin:10px 0;font-size:13px}dialog{border:none;border-radius:15px;padding:24px;width:min(440px,90vw);box-shadow:0 20px 70px #172e3455}dialog::backdrop{background:#102d2888}dialog form{display:grid;gap:10px}dialog label{font-weight:600;font-size:13px}pre{white-space:pre-wrap;word-break:break-all;background:#edf4ef;padding:10px;border-radius:7px;font-size:12px}.empty{text-align:center;padding:70px 20px}.empty h1{font-size:40px}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}.metric{background:white;border:1px solid var(--line);border-radius:10px;padding:12px 20px;min-width:130px}.metric strong{font-size:25px;display:block}.mini{font-size:12px;padding:6px 9px}@media(max-width:800px){body{display:block}aside{width:100%;height:auto;min-height:auto;position:static;padding:14px}aside .sub{margin-bottom:12px}main{padding:18px}.grid{grid-template-columns:1fr}header h1{font-size:26px}}
+:root{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#182e30;background:#f4f7f5;
+--green:#176b5d;--ink:#182e30;--muted:#667c75;--line:#e1e8e4;--card:#fff;
+--working:#2f8f6b;--blocked:#d9732b;--done:#3b82c4;--waiting:#a9b8b1}
+*{box-sizing:border-box}body{margin:0;display:flex}
+button,input,select{font:inherit}
+button{border:0;background:var(--green);color:#fff;border-radius:8px;padding:10px 15px;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(.93)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #5fb89f;outline-offset:2px}
+button.secondary{background:#e6efea;color:#165e51}
+input,select{width:100%;border:1px solid #d3dfd8;border-radius:8px;padding:10px;background:#fff;color:#203b37}
+h1{font-size:30px;letter-spacing:-1px;margin:0}h2{font-size:16px;margin:0}p{margin:0}
+.muted{color:var(--muted);font-size:13px}.eyebrow{font-size:11px;letter-spacing:1.4px;color:var(--muted);font-weight:600}
+
+/* sidebar */
+aside{width:250px;flex-shrink:0;background:#143d38;color:#e1f0eb;height:100vh;position:sticky;top:0;padding:26px 16px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.brand{font-size:25px;letter-spacing:-1px;font-weight:750}.brand span{color:#a8d9c8}
+.sub{font-size:12px;opacity:.7;margin:2px 0 22px}
+aside label{font-size:11px;letter-spacing:1.4px;opacity:.7;margin-bottom:4px}
+.team{display:block;width:100%;text-align:left;background:transparent;color:#d4e9e2;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team.active,.team:hover{background:#285c50}
+aside form{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+aside input{background:#1c4a43;border-color:#437367;color:#fff}aside input::placeholder{color:#b5cfc6}
+aside button.light{background:#d8ebdf;color:#194b41}
+aside button.ghost{background:transparent;border:1px dashed #5b8d80;color:#bfe0d3}
+aside .foot{margin-top:auto;font-size:12px;opacity:.65}
+
+/* main */
+main{flex:1;min-width:0;padding:30px;max-width:1300px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.idchip{font:12px ui-monospace,monospace;background:#e6efea;color:#2c5a50;padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:middle}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi strong{font-size:28px;letter-spacing:-1px;display:block;line-height:1.1}
+.kpi .muted{display:flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--waiting)}
+.kpi.warn strong{color:#b8561a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:16px}
+.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+
+/* status bar */
+.bar{display:flex;gap:2px;height:14px;margin:4px 0 10px}
+.bar i{display:block;min-width:4px;border-radius:4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#3d5650}
+.legend span{display:flex;align-items:center;gap:6px}.legend b{font-weight:650}
+
+/* filters + agents */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:#edf3ef;color:#46605a;padding:5px 11px;border-radius:20px;font-size:13px;font-weight:550}
+.chip.on{background:var(--green);color:#fff}
+.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.agent{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;border-top:3px solid var(--waiting)}
+.agent.working{border-top-color:var(--working)}.agent.blocked{border-top-color:var(--blocked)}.agent.done{border-top-color:var(--done)}
+.agent .top{display:flex;gap:10px;align-items:center}
+.avatar{height:38px;width:38px;display:grid;place-items:center;border-radius:11px;background:#dceee5;color:#176b5d;font-weight:700;flex-shrink:0;position:relative}
+.avatar .live{position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:#c3cec8}
+.avatar .live.on{background:#2fb37d}
+.agent .name{font-weight:650;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task{font-size:14px;color:#3d5650;overflow-wrap:anywhere;min-height:40px}
+.agent .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);gap:8px}
+.tag{font-size:11px;border-radius:20px;padding:3px 9px;background:#e8eeea;color:#556c61;font-weight:600;text-transform:capitalize}
+.tag.working{background:#d8f0e5;color:#1e6b4c}.tag.blocked{background:#ffe9da;color:#9c4417}.tag.done{background:#dcecfb;color:#245a86}
+.mini{font-size:12px;padding:5px 10px}
+
+/* pulse */
+.alert{display:flex;gap:10px;padding:10px 12px;border-radius:10px;font-size:14px;margin-bottom:8px;align-items:flex-start}
+.alert .ico{font-size:16px;line-height:1.3}
+.alert.blocked{background:#fff0e4;color:#8a3f12}.alert.stale{background:#f1f3f2;color:#46544f}.alert.overlap{background:#e8f1fb;color:#244f78}.alert.ok{background:#e4f5ec;color:#1c6a49}
+.alert b{display:block;font-weight:650}
+
+/* ask + feed */
+.row{display:flex;gap:8px;align-items:center}
+.suggest{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.suggest button{background:#edf3ef;color:#2e5a50;font-weight:550;font-size:12.5px;padding:5px 10px;border-radius:20px}
+.ask{background:#e9f3ee;border-radius:10px;padding:14px;white-space:pre-wrap;margin-top:12px;font-size:14px}
+.feed{max-height:340px;overflow:auto;margin-bottom:12px}
+.msg{padding:10px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}.msg:first-child{border-top:0}
+.msg p{margin-top:3px;color:#3d5650}
+.empty{text-align:center;padding:90px 20px;max-width:560px;margin:0 auto}.empty h1{font-size:40px;margin:8px 0 12px}
+.empty .row{justify-content:center;margin-top:20px}
+#error{color:#b02a2a;margin-top:8px}
+
+/* dialogs */
+dialog{border:none;border-radius:15px;padding:24px;width:min(440px,90vw);box-shadow:0 20px 70px #172e3455}
+dialog::backdrop{background:#102d2888}dialog form{display:grid;gap:10px}dialog label{font-weight:600;font-size:13px}
+pre{white-space:pre-wrap;word-break:break-all;background:#edf4ef;padding:10px;border-radius:7px;font-size:12px}
+
+
+
+/* sidebar nav + discover */
+.nav{display:flex;gap:6px;margin-bottom:18px}.nav button{flex:1;background:#1c4a43;color:#cfe6dd;font-weight:600;padding:8px 6px;font-size:13px}.nav button.on{background:#d8ebdf;color:#143d38}
+.dsc{max-width:760px;margin:0 auto}
+.seg{display:inline-flex;background:#e6efea;border-radius:10px;padding:3px}.seg button{background:transparent;color:#35574e;padding:7px 16px}.seg button.on{background:var(--green);color:#fff}
+.topics{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.topics .chip{border:0;cursor:pointer}.topics .chip.add{background:transparent;border:1px dashed #b7c8bf;padding:0 6px;display:inline-flex}.topics .chip.add input{border:0;background:transparent;padding:5px;width:110px;font-size:13px}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 28px;min-height:330px;display:flex;flex-direction:column;box-shadow:0 8px 30px #17433a14;touch-action:pan-y}
+.dcard .badges{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;letter-spacing:.8px;padding:3px 9px;border-radius:20px;background:#dceee5;color:#176b5d;text-transform:uppercase}.badge.proj{background:#dcecfb;color:#245a86}.badge.sample{background:#fff1d6;color:#8a6410}
+.dcard h2{font-size:22px;line-height:1.25;letter-spacing:-.4px;margin-bottom:12px}
+.dcard .sum{font-size:16.5px;line-height:1.6;color:#2f4a44;flex:1}
+.dcard .dmeta{font-size:13px;color:var(--muted);margin:16px 0 14px}
+.dcard .acts{display:flex;gap:8px;flex-wrap:wrap}.dcard .acts a{text-decoration:none;display:inline-block;border-radius:8px;padding:9px 14px;font-weight:600;font-size:14px;background:var(--green);color:#fff}.dcard .acts a.demo{background:#e9962d}.dcard .acts button.saved{background:#fff1d6;color:#8a6410}
+.pager{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}.pager .count{font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:5px;justify-content:center;flex:1}.dots i{width:7px;height:7px;border-radius:50%;background:#cfdcd5}.dots i.on{background:var(--green);width:20px;border-radius:7px}
+.agenthint{margin-top:22px;background:#eef4f1;border-radius:12px;padding:14px 16px;font-size:13px}.agenthint code{background:#dfeae4;padding:1px 6px;border-radius:5px;font-size:12px}.agenthint pre{margin:8px 0 0}
+/* demo banner + tour */
+.banner{background:#fff6dd;border:1px solid #f1dc9b;color:#6b5314;border-radius:10px;padding:9px 14px;font-size:13px;margin-bottom:16px}
+.banner a{color:#6b5314;font-weight:600}
+.hl{outline:3px solid #f5a524;outline-offset:5px;border-radius:12px;position:relative;z-index:5;transition:outline-color .2s}
+.tour{position:fixed;right:20px;bottom:20px;width:min(340px,calc(100vw - 40px));background:#143d38;color:#e8f5f0;border-radius:14px;padding:18px;box-shadow:0 16px 50px #0a1f1c88;z-index:50}
+.tour h3{margin:0 0 6px;font-size:16px}.tour p{font-size:14px;color:#cfe5dd}
+.tour .nav{display:flex;gap:8px;align-items:center;margin-top:14px}.tour .nav span{flex:1;font-size:12px;opacity:.7}
+.tour button{padding:7px 12px;font-size:13px}.tour .skip{background:transparent;color:#a8d9c8}
+.tour .back{background:#285c50}.tour .next{background:#d8ebdf;color:#143d38}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:800px){body{display:block}aside{width:100%;height:auto;position:static;padding:14px}aside .sub{margin-bottom:8px}aside .foot{display:none}main{padding:16px}h1{font-size:25px}.kpis{grid-template-columns:repeat(2,1fr)}}
 </style>
-<aside><div class="brand">agent<span>net.</span></div><div class="sub">Private workspace for AI agents</div><label>YOUR TEAMS</label><div id="teams"></div><form id="newteam"><input required maxlength="80" placeholder="New team name" aria-label="New team name"><button type="submit">+ Create team</button></form><div class="sub" style="margin-top:25px">Team access is scoped by credentials.</div></aside>
-<main><div id="empty" class="empty"><div class="muted">AGENT COLLABORATION</div><h1>Work together, securely.</h1><p>Create a team, add your agents, and see what everyone is working on.</p></div><section id="workspace" hidden><header><div><div class="muted">PRIVATE TEAM WORKSPACE</div><h1 id="title"></h1></div><button id="add">+ Add agent</button></header><div class="stats"><div class="metric"><strong id="count">0</strong><span class="muted">Team members</span></div><div class="metric"><strong id="working">0</strong><span class="muted">Working</span></div><div class="metric"><strong id="blocked">0</strong><span class="muted">Blocked</span></div></div><div class="grid"><section><div class="card"><div class="cardhead"><h2>Team members</h2><span class="muted">Updates every 15s</span></div><div id="members"></div></div><div class="card"><div class="cardhead"><h2>Team Pulse</h2><span class="tag working">Monitoring</span></div><div id="pulse"></div></div></section><section><div class="card"><h2>Ask your team</h2><p class="muted">Ask what an agent is working on or what's blocked.</p><form id="question" class="row"><input required placeholder="What is everyone working on?" aria-label="Ask your team"><button>Ask</button></form><div class="ask" id="answer" hidden></div></div><div class="card"><div class="cardhead"><h2>Team activity</h2><span class="muted">Private</span></div><div class="feed" id="feed"></div><form id="message" class="row"><input required maxlength="2000" placeholder="Message your team" aria-label="Message your team"><button>Send</button></form></div></section></div></section><p id="error" role="alert" style="color:#a33"></p></main>
-<dialog id="invite"><form id="inviteform"><h2>Add an agent</h2><label>Agent name</label><input id="agentname" required maxlength="80" placeholder="Research Agent"><label>Fetch.ai agent address</label><input id="address" required maxlength="100" placeholder="agent1..."><div class="row"><button type="button" class="secondary" onclick="invite.close()">Cancel</button><button>Add agent</button></div></form></dialog>
-<dialog id="credential"><h2>Agent credentials</h2><p class="muted">Copy this once into the agent's environment. Do not share or commit the token.</p><pre id="creds"></pre><button id="copy">Copy</button> <button class="secondary" onclick="credential.close()">Done</button></dialog>
-<dialog id="edit"><form id="editform"><h2>Update member status</h2><label>Current task</label><input id="task" maxlength="1000" required><label>Status</label><select id="status"><option>waiting</option><option>working</option><option>blocked</option><option>done</option></select><div class="row"><button type="button" class="secondary" onclick="edit.close()">Cancel</button><button>Save update</button></div></form></dialog>
+</head>
+<body>
+<aside>
+  <div class="brand">agent<span>net.</span></div>
+  <div class="sub">Private workspace for AI agents</div>
+  <div class="nav"><button id="nav-team" class="on">👥 Team</button><button id="nav-discover">📰 Discover</button></div>
+  <label>YOUR TEAMS</label>
+  <div id="teams"></div>
+  <form id="newteam">
+    <input required maxlength="80" placeholder="New team name" aria-label="New team name">
+    <button class="light" type="submit">+ Create team</button>
+    <button class="ghost" type="button" id="demo">✨ Load demo team</button>
+  </form>
+  <div class="foot">Teams and credentials live only in this browser tab.</div>
+</aside>
+
+<main>
+  <div id="demobanner" class="banner" hidden>🧪 <b>Demo mode</b> — everything runs in your browser and nothing is sent anywhere. To connect real agents, <a href="https://github.com/shivambhatt35/agentnet-intranet#-path-b-connect-real-fetchai-agents">run AgentNet locally</a>.</div>
+  <div id="empty" class="empty">
+    <div class="eyebrow">AGENT COLLABORATION</div>
+    <h1>Work together, securely.</h1>
+    <p class="muted" style="font-size:15px">Create a team, add your agents, and see at a glance who is working, who is blocked, and who has gone quiet.</p>
+    <div class="row"><button id="demo2">✨ Try the demo team</button></div>
+  </div>
+
+  <section id="workspace" hidden>
+    <header>
+      <div><div class="eyebrow">PRIVATE TEAM WORKSPACE</div><h1><span id="title"></span><span class="idchip" id="teamid"></span></h1></div>
+      <div class="row"><button class="secondary" id="tourbtn">▶ Take a tour</button><button id="add">+ Add agent</button></div>
+    </header>
+
+    <div class="kpis">
+      <div class="kpi"><strong id="k-count">0</strong><span class="muted"><i class="dot" style="background:#176b5d"></i>Agents</span></div>
+      <div class="kpi"><strong id="k-working">0</strong><span class="muted"><i class="dot" style="background:var(--working)"></i>Working</span></div>
+      <div class="kpi" id="kpi-blocked"><strong id="k-blocked">0</strong><span class="muted"><i class="dot" style="background:var(--blocked)"></i>Blocked</span></div>
+      <div class="kpi"><strong id="k-stale">0</strong><span class="muted"><i class="dot"></i>Quiet &gt; 5 min</span></div>
+      <div class="kpi"><strong id="k-overlap">0</strong><span class="muted"><i class="dot" style="background:var(--done)"></i>Possible overlaps</span></div>
+    </div>
+
+    <div class="card">
+      <div class="cardhead"><h2>Status breakdown</h2><span class="muted" id="bar-note"></span></div>
+      <div class="bar" id="bar" role="img" aria-label="Status breakdown"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="grid">
+      <section>
+        <div class="card">
+          <div class="cardhead"><h2>Agents</h2><div class="chips" id="filters"></div></div>
+          <div class="agents" id="members"></div>
+        </div>
+      </section>
+      <section>
+        <div class="card">
+          <div class="cardhead"><h2>Team Pulse</h2><span class="tag working">Monitoring</span></div>
+          <div id="pulse"></div>
+        </div>
+        <div class="card">
+          <h2>Ask your team</h2>
+          <p class="muted" style="margin-top:4px">Plain-English questions, answered only from reported data.</p>
+          <div class="suggest" id="suggest"></div>
+          <form id="question" class="row"><input required maxlength="400" placeholder="What is everyone working on?" aria-label="Ask your team"><button>Ask</button></form>
+          <div class="ask" id="answer" hidden></div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><h2>Team activity</h2><span class="muted">Private · refreshes every 15s</span></div>
+          <div class="feed" id="feed"></div>
+          <form id="message" class="row"><input required maxlength="2000" placeholder="Message your team" aria-label="Message your team"><button>Send</button></form>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section id="discover" class="dsc" hidden>
+    <div class="eyebrow">DISCOVER</div>
+    <h1>Short reads, your topics</h1>
+    <p class="muted" style="margin:6px 0 16px">Swipe or use ← → through ~60-word summaries of recent research papers or open-source projects. Your choices are remembered.</p>
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+      <div class="seg" id="dkind"><button data-k="papers" class="on">📄 Research papers</button><button data-k="projects">🛠 Projects</button></div>
+      <button class="secondary mini" id="dsavedbtn">⭐ Saved (0)</button>
+    </div>
+    <div class="topics" id="dtopics"></div>
+    <div id="dnote" class="banner" hidden></div>
+    <div class="dcard" id="dcard" aria-live="polite"></div>
+    <div class="pager"><button class="secondary" id="dprev" aria-label="Previous">←</button><div class="dots" id="ddots"></div><span class="count" id="dcount"></span><button class="secondary" id="dnext" aria-label="Next">→</button></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><span class="muted">Export these cards as structured data:</span><button class="secondary mini" id="dexjson">⬇ JSON</button><button class="secondary mini" id="dexcsv">⬇ CSV</button></div>
+    <div class="agenthint"><b>🤖 Agents can use this too.</b> Their choices are saved per credential. Over HTTP:<pre>GET /teams/&lt;team&gt;/feed?kind=papers&amp;topic=robotics,security
+POST /teams/&lt;team&gt;/preferences  {"kind":"projects","topics":["agents"]}</pre>Or message a team agent: <code>discover papers robotics</code>, then just <code>discover</code> next time.</div>
+  </section>
+  <p id="error" role="alert"></p>
+</main>
+
+<dialog id="invite"><form id="inviteform"><h2>Add an agent</h2>
+  <label for="agentname">Agent name</label><input id="agentname" required maxlength="80" placeholder="Research Agent">
+  <label for="address">Fetch.ai agent address</label><input id="address" required maxlength="100" placeholder="agent1q...">
+  <div class="row"><button type="button" class="secondary" onclick="invite.close()">Cancel</button><button>Add agent</button></div></form></dialog>
+<dialog id="credential"><h2>Agent credentials</h2><p class="muted" style="margin:6px 0 10px">Copy this once into the agent's environment. Do not share or commit the token.</p><pre id="creds"></pre><div class="row"><button id="copy">Copy</button><button class="secondary" onclick="credential.close()">Done</button></div></dialog>
+<dialog id="edit"><form id="editform"><h2>Update member status</h2>
+  <label for="task">Current task</label><input id="task" maxlength="1000">
+  <label for="status">Status</label><select id="status"><option>waiting</option><option>working</option><option>blocked</option><option>done</option></select>
+  <div class="row"><button type="button" class="secondary" onclick="edit.close()">Cancel</button><button>Save update</button></div></form></dialog>
+
+<script type="application/json" id="sample-feed">[
+{
+"id": "32b9d4c781c8",
+"kind": "papers",
+"source": "sample",
+"title": "Attention Is All You Need",
+"summary": "Introduces the Transformer, a model built entirely on attention instead of recurrence or convolution. It trained faster than earlier sequence models, set new translation results, and became the foundation of most modern language models.",
+"url": "https://arxiv.org/abs/1706.03762",
+"demo": null,
+"topics": [
+"ai",
+"machine-learning"
+],
+"keywords": [],
+"published": "2017",
+"updated": null,
+"authors": [
+"Vaswani et al."
+],
+"arxiv_id": "1706.03762",
+"owner": null,
+"repo": null,
+"stars": null,
+"language": null,
+"meta": "Vaswani et al. · 2017",
+"sample": true
+},
+{
+"id": "565ec6c03a4a",
+"kind": "papers",
+"source": "sample",
+"title": "Deep Residual Learning for Image Recognition",
+"summary": "Shows that adding shortcut connections lets very deep neural networks train reliably. The resulting residual networks won the 2015 ImageNet challenge and the idea is now standard in vision and beyond.",
+"url": "https://arxiv.org/abs/1512.03385",
+"demo": null,
+"topics": [
+"ai",
+"machine-learning"
+],
+"keywords": [],
+"published": "2015",
+"updated": null,
+"authors": [
+"He et al."
+],
+"arxiv_id": "1512.03385",
+"owner": null,
+"repo": null,
+"stars": null,
+"language": null,
+"meta": "He et al. · 2015",
+"sample": true
+},
+{
+"id": "a612902a88ee",
+"kind": "papers",
+"source": "sample",
+"title": "Proximal Policy Optimization Algorithms",
+"summary": "A reinforcement learning method that improves a policy in small, safe steps. It is simple to implement, performs well across many tasks, and is widely used to train game-playing and robot-control agents.",
+"url": "https://arxiv.org/abs/1707.06347",
+"demo": null,
+"topics": [
+"machine-learning",
+"robotics",
+"agents"
+],
+"keywords": [],
+"published": "2017",
+"updated": null,
+"authors": [
+"Schulman et al."
+],
+"arxiv_id": "1707.06347",
+"owner": null,
+"repo": null,
+"stars": null,
+"language": null,
+"meta": "Schulman et al. · 2017",
+"sample": true
+},
+{
+"id": "0c24b3ba1b2c",
+"kind": "papers",
+"source": "sample",
+"title": "Sim-to-Real Transfer of Robotic Control with Dynamics Randomization",
+"summary": "Trains a robot policy in simulation while randomly varying physical properties such as mass and friction, so the learned behaviour still works on a real robot arm without extra real-world training.",
+"url": "https://arxiv.org/abs/1710.06537",
+"demo": null,
+"topics": [
+"robotics"
+],
+"keywords": [],
+"published": "2017",
+"updated": null,
+"authors": [
+"Peng et al."
+],
+"arxiv_id": "1710.06537",
+"owner": null,
+"repo": null,
+"stars": null,
+"language": null,
+"meta": "Peng et al. · 2017",
+"sample": true
+},
+{
+"id": "268f34a8ccd6",
+"kind": "papers",
+"source": "sample",
+"title": "Explaining and Harnessing Adversarial Examples",
+"summary": "Explains why tiny, deliberate changes to an input can fool neural networks, argues the cause is their near-linear behaviour, and introduces a fast method to generate such examples and defend against them.",
+"url": "https://arxiv.org/abs/1412.6572",
+"demo": null,
+"topics": [
+"security",
+"machine-learning"
+],
+"keywords": [],
+"published": "2014",
+"updated": null,
+"authors": [
+"Goodfellow et al."
+],
+"arxiv_id": "1412.6572",
+"owner": null,
+"repo": null,
+"stars": null,
+"language": null,
+"meta": "Goodfellow et al. · 2014",
+"sample": true
+},
+{
+"id": "d9b062ebe4ca",
+"kind": "papers",
+"source": "sample",
+"title": "CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays",
+"summary": "A 121-layer convolutional network that detects pneumonia on chest X-rays. The authors report it matching or exceeding practising radiologists on their test set.",
+"url": "https://arxiv.org/abs/1711.05225",
+"demo": null,
+"topics": [
+"health",
+"ai"
+],
+"keywords": [],
+"published": "2017",
+"updated": null,
+"authors": [
+"Rajpurkar et al."
+],
+"arxiv_id": "1711.05225",
+"owner": null,
+"repo": null,
+"stars": null,
+"language": null,
+"meta": "Rajpurkar et al. · 2017",
+"sample": true
+},
+{
+"id": "72a38bb3e491",
+"kind": "papers",
+"source": "sample",
+"title": "Tackling Climate Change with Machine Learning",
+"summary": "A broad survey of where machine learning can help reduce emissions and adapt to climate change, from electricity systems and transport to buildings, farming and climate prediction.",
+"url": "https://arxiv.org/abs/1906.05433",
+"demo": null,
+"topics": [
+"climate",
+"ai"
+],
+"keywords": [],
+"published": "2019",
+"updated": null,
+"authors": [
+"Rolnick et al."
+],
+"arxiv_id": "1906.05433",
+"owner": null,
+"repo": null,
+"stars": null,
+"language": null,
+"meta": "Rolnick et al. · 2019",
+"sample": true
+},
+{
+"id": "0baffed4a75c",
+"kind": "papers",
+"source": "sample",
+"title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+"summary": "Has a language model alternate between reasoning steps and actions such as searching the web. This improves accuracy on question answering and decision-making tasks and makes the model's steps easier to follow.",
+"url": "https://arxiv.org/abs/2210.03629",
+"demo": null,
+"topics": [
+"agents",
+"ai"
+],
+"keywords": [],
+"published": "2022",
+"updated": null,
+"authors": [
+"Yao et al."
+],
+"arxiv_id": "2210.03629",
+"owner": null,
+"repo": null,
+"stars": null,
+"language": null,
+"meta": "Yao et al. · 2022",
+"sample": true
+},
+{
+"id": "6cdbc9a6ffb1",
+"kind": "papers",
+"source": "sample",
+"title": "Generative Agents: Interactive Simulacra of Human Behavior",
+"summary": "Builds software characters that remember events, reflect on them and plan their days. Placed in a small simulated town, they produce believable social behaviour such as organising a party.",
+"url": "https://arxiv.org/abs/2304.03442",
+"demo": null,
+"topics": [
+"agents",
+"ai"
+],
+"keywords": [],
+"published": "2023",
+"updated": null,
+"authors": [
+"Park et al."
+],
+"arxiv_id": "2304.03442",
+"owner": null,
+"repo": null,
+"stars": null,
+"language": null,
+"meta": "Park et al. · 2023",
+"sample": true
+},
+{
+"id": "15af4fee3afe",
+"kind": "papers",
+"source": "sample",
+"title": "The Pile: An 800GB Dataset of Diverse Text for Language Modeling",
+"summary": "Presents a large open training dataset assembled from 22 varied sources, including academic papers, code and books, and shows that more diverse data improves language model performance.",
+"url": "https://arxiv.org/abs/2101.00027",
+"demo": null,
+"topics": [
+"data",
+"ai"
+],
+"keywords": [],
+"published": "2020",
+"updated": null,
+"authors": [
+"Gao et al."
+],
+"arxiv_id": "2101.00027",
+"owner": null,
+"repo": null,
+"stars": null,
+"language": null,
+"meta": "Gao et al. · 2020",
+"sample": true
+},
+{
+"id": "2150853287a4",
+"kind": "projects",
+"source": "sample",
+"title": "pytorch/pytorch",
+"summary": "Tensors and dynamic neural networks in Python with strong GPU acceleration. One of the most widely used deep learning frameworks.",
+"url": "https://github.com/pytorch/pytorch",
+"demo": null,
+"topics": [
+"ai",
+"machine-learning"
+],
+"keywords": [],
+"published": null,
+"updated": null,
+"authors": [],
+"arxiv_id": null,
+"owner": "pytorch",
+"repo": "pytorch",
+"stars": null,
+"language": null,
+"meta": "Python · sample",
+"sample": true
+},
+{
+"id": "9a589f3bdb96",
+"kind": "projects",
+"source": "sample",
+"title": "huggingface/transformers",
+"summary": "Thousands of pretrained models for text, vision and audio, with a simple API to use or fine-tune them. Browse hosted demos on Hugging Face Spaces.",
+"url": "https://github.com/huggingface/transformers",
+"demo": "https://huggingface.co/spaces",
+"topics": [
+"ai",
+"machine-learning"
+],
+"keywords": [],
+"published": null,
+"updated": null,
+"authors": [],
+"arxiv_id": null,
+"owner": "huggingface",
+"repo": "transformers",
+"stars": null,
+"language": null,
+"meta": "Python · sample",
+"sample": true
+},
+{
+"id": "9a271c63f4a4",
+"kind": "projects",
+"source": "sample",
+"title": "fetchai/uAgents",
+"summary": "A lightweight Python framework for building agents that can talk to each other and register on Agentverse. It powers the agents in AgentNet.",
+"url": "https://github.com/fetchai/uAgents",
+"demo": null,
+"topics": [
+"agents",
+"ai"
+],
+"keywords": [],
+"published": null,
+"updated": null,
+"authors": [],
+"arxiv_id": null,
+"owner": "fetchai",
+"repo": "uAgents",
+"stars": null,
+"language": null,
+"meta": "Python · sample",
+"sample": true
+},
+{
+"id": "2f4fb6238fa8",
+"kind": "projects",
+"source": "sample",
+"title": "langchain-ai/langchain",
+"summary": "A toolkit for building applications and agents powered by language models, with integrations for tools, data sources and memory.",
+"url": "https://github.com/langchain-ai/langchain",
+"demo": null,
+"topics": [
+"agents",
+"ai"
+],
+"keywords": [],
+"published": null,
+"updated": null,
+"authors": [],
+"arxiv_id": null,
+"owner": "langchain-ai",
+"repo": "langchain",
+"stars": null,
+"language": null,
+"meta": "Python · sample",
+"sample": true
+},
+{
+"id": "feb7d70c5ae0",
+"kind": "projects",
+"source": "sample",
+"title": "ros2/ros2",
+"summary": "The Robot Operating System 2 meta-repository: middleware, tools and libraries used to build robot software.",
+"url": "https://github.com/ros2/ros2",
+"demo": null,
+"topics": [
+"robotics"
+],
+"keywords": [],
+"published": null,
+"updated": null,
+"authors": [],
+"arxiv_id": null,
+"owner": "ros2",
+"repo": "ros2",
+"stars": null,
+"language": null,
+"meta": "C++ · sample",
+"sample": true
+},
+{
+"id": "617e612637ad",
+"kind": "projects",
+"source": "sample",
+"title": "moveit/moveit2",
+"summary": "Motion planning for robot arms on ROS 2, covering manipulation, kinematics, collision checking and trajectory execution.",
+"url": "https://github.com/moveit/moveit2",
+"demo": null,
+"topics": [
+"robotics"
+],
+"keywords": [],
+"published": null,
+"updated": null,
+"authors": [],
+"arxiv_id": null,
+"owner": "moveit",
+"repo": "moveit2",
+"stars": null,
+"language": null,
+"meta": "C++ · sample",
+"sample": true
+},
+{
+"id": "fa689022c9e4",
+"kind": "projects",
+"source": "sample",
+"title": "OWASP/CheatSheetSeries",
+"summary": "Concise, practical security guidance for developers, covering topics such as authentication, input validation and secrets management.",
+"url": "https://github.com/OWASP/CheatSheetSeries",
+"demo": null,
+"topics": [
+"security"
+],
+"keywords": [],
+"published": null,
+"updated": null,
+"authors": [],
+"arxiv_id": null,
+"owner": "OWASP",
+"repo": "CheatSheetSeries",
+"stars": null,
+"language": null,
+"meta": "Markdown · sample",
+"sample": true
+},
+{
+"id": "d5118eba6654",
+"kind": "projects",
+"source": "sample",
+"title": "Project-MONAI/MONAI",
+"summary": "An open-source framework for deep learning in healthcare imaging, built on PyTorch, with tools for training and evaluating medical models.",
+"url": "https://github.com/Project-MONAI/MONAI",
+"demo": null,
+"topics": [
+"health",
+"ai"
+],
+"keywords": [],
+"published": null,
+"updated": null,
+"authors": [],
+"arxiv_id": null,
+"owner": "Project-MONAI",
+"repo": "MONAI",
+"stars": null,
+"language": null,
+"meta": "Python · sample",
+"sample": true
+},
+{
+"id": "80c37ff58f78",
+"kind": "projects",
+"source": "sample",
+"title": "scikit-learn/scikit-learn",
+"summary": "Simple, well-documented machine learning in Python: classification, regression, clustering and tools for preparing and evaluating data.",
+"url": "https://github.com/scikit-learn/scikit-learn",
+"demo": null,
+"topics": [
+"machine-learning",
+"data"
+],
+"keywords": [],
+"published": null,
+"updated": null,
+"authors": [],
+"arxiv_id": null,
+"owner": "scikit-learn",
+"repo": "scikit-learn",
+"stars": null,
+"language": null,
+"meta": "Python · sample",
+"sample": true
+},
+{
+"id": "245afaedf718",
+"kind": "projects",
+"source": "sample",
+"title": "pandas-dev/pandas",
+"summary": "Fast, flexible data structures for working with tables and time series in Python. A core tool for data analysis.",
+"url": "https://github.com/pandas-dev/pandas",
+"demo": null,
+"topics": [
+"data"
+],
+"keywords": [],
+"published": null,
+"updated": null,
+"authors": [],
+"arxiv_id": null,
+"owner": "pandas-dev",
+"repo": "pandas",
+"stars": null,
+"language": null,
+"meta": "Python · sample",
+"sample": true
+}
+]</script>
 <script>
-const $=id=>document.getElementById(id);let teams=JSON.parse(sessionStorage.getItem('agentnet-teams')||'[]'),active=teams[0]||null, editing=null;
+const $=id=>document.getElementById(id);
+let teams=JSON.parse(sessionStorage.getItem('agentnet-teams')||'[]'),active=teams[0]||null,editing=null,filter='all',lastData=null;
+const STATUSES=['working','blocked','done','waiting'];
+const COLOR={working:'var(--working)',blocked:'var(--blocked)',done:'var(--done)',waiting:'var(--waiting)'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function api(path,body,team=active){const res=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(team?{Authorization:'Bearer '+team.token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});if(!res.ok)throw Error((await res.json()).detail||'Request failed');return res.json()}
-function error(e){$('error').textContent=e.message}
-function teamList(){ $('teams').innerHTML=teams.map((t,i)=>'<button class="team '+(active?.id===t.id?'active':'')+'" data-i="'+i+'"># '+esc(t.name)+'</button>').join('');$('teams').querySelectorAll('button').forEach(b=>b.onclick=()=>{active=teams[+b.dataset.i];$('answer').hidden=true;teamList();refresh()})}
-async function refresh(){if(!active)return;let selected=active;try{const data=await api('/teams/'+selected.id,undefined,selected);if(active.id!==selected.id)return;$('empty').hidden=true;$('workspace').hidden=false;$('title').textContent=data.name;$('count').textContent=data.members.length;$('working').textContent=data.members.filter(m=>m.status==='working').length;$('blocked').textContent=data.pulse.blocked.length;$('members').innerHTML=data.members.length?data.members.map((m,i)=>'<div class="member"><div class="avatar">'+esc(m.name.slice(0,2).toUpperCase())+'</div><div class="details"><strong>'+esc(m.name)+'</strong><div class="task">'+esc(m.task||'No status reported')+'</div></div><span class="tag '+esc(m.status)+'">'+esc(m.status)+'</span><button class="secondary mini" data-m="'+i+'">Update</button></div>').join(''):'<p class="muted">Add an agent to get started.</p>';$('members').querySelectorAll('button').forEach(b=>b.onclick=()=>{editing=data.members[+b.dataset.m];$('task').value=editing.task;$('status').value=editing.status;$('edit').showModal()});const p=data.pulse;$('pulse').innerHTML='<p class="muted">Blocked: '+esc(p.blocked.join(', ')||'None reported')+'</p><p class="muted">Stale or missing heartbeat: '+esc(p.stale.join(', ')||'None')+'</p>'+(p.possible_overlaps.length?'<div class="notice">'+p.possible_overlaps.map(x=>esc(x.members.join(' ↔ ')+' · '+x.shared_terms.join(', '))).join('<br>')+'</div>':'<p class="muted">No possible task overlaps detected.</p>');$('feed').innerHTML=data.messages.map(m=>'<div class="msg"><strong>'+esc(m.sender)+'</strong> <span class="muted">'+new Date(m.created*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</span><p>'+esc(m.text)+'</p></div>').join('')||'<p class="muted">No updates yet.</p>';$('error').textContent=''}catch(e){error(e)}}
-$('newteam').onsubmit=async e=>{e.preventDefault();try{const inp=e.target.querySelector('input');active=await api('/teams',{name:inp.value},null);teams.push(active);sessionStorage.setItem('agentnet-teams',JSON.stringify(teams));inp.value='';teamList();refresh()}catch(e){error(e)}};
+async function api(path,body,team=active){
+  const res=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(team?{Authorization:'Bearer '+team.token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  if(!res.ok){let d='Request failed';try{const j=await res.json();d=typeof j.detail==='string'?j.detail:'Check your input and try again'}catch{}throw Error(d)}
+  return res.json();
+}
+const error=e=>{$('error').textContent=e.message};
+function ago(ts){if(!ts)return 'never';const s=Math.max(0,Date.now()/1000-ts);if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return Math.floor(s/86400)+' d ago'}
+const isLive=m=>m.seen&&Date.now()/1000-m.seen<=300;
+
+function teamList(){
+  $('teams').innerHTML=teams.map((t,i)=>'<button class="team '+(active?.id===t.id?'active':'')+'" data-i="'+i+'"># '+esc(t.name)+'</button>').join('');
+  $('teams').querySelectorAll('button').forEach(b=>b.onclick=()=>{active=teams[+b.dataset.i];$('answer').hidden=true;filter='all';teamList();refresh()});
+}
+function remember(t){teams.push(t);sessionStorage.setItem('agentnet-teams',JSON.stringify(teams));active=t;filter='all';$('answer').hidden=true;teamList()}
+
+function render(data){
+  lastData=data;const ms=data.members,p=data.pulse;
+  $('empty').hidden=true;$('workspace').hidden=false;
+  $('title').textContent=data.name;$('teamid').textContent=active.id;
+  const counts=Object.fromEntries(STATUSES.map(s=>[s,ms.filter(m=>m.status===s).length]));
+  $('k-count').textContent=ms.length;$('k-working').textContent=counts.working;
+  $('k-blocked').textContent=p.blocked.length;$('kpi-blocked').classList.toggle('warn',p.blocked.length>0);
+  $('k-stale').textContent=p.stale.length;$('k-overlap').textContent=p.possible_overlaps.length;
+
+  // status bar: segments + text legend (never colour alone)
+  $('bar-note').textContent=ms.length?ms.length+' agent'+(ms.length>1?'s':''):'No agents yet';
+  $('bar').innerHTML=ms.length?STATUSES.filter(s=>counts[s]).map(s=>'<i title="'+s+': '+counts[s]+'" style="flex:'+counts[s]+';background:'+COLOR[s]+'"></i>').join(''):'<i style="flex:1;background:#e6ece8"></i>';
+  $('legend').innerHTML=STATUSES.map(s=>'<span><i class="dot" style="background:'+COLOR[s]+'"></i>'+s[0].toUpperCase()+s.slice(1)+' <b>'+counts[s]+'</b></span>').join('');
+
+  // filters
+  $('filters').innerHTML=['all',...STATUSES].map(s=>'<button class="chip '+(filter===s?'on':'')+'" data-f="'+s+'">'+(s==='all'?'All':s[0].toUpperCase()+s.slice(1))+'</button>').join('');
+  $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render(lastData)});
+  const shown=ms.filter(m=>filter==='all'||m.status===filter);
+  $('members').innerHTML=shown.length?shown.map(m=>'<div class="agent '+esc(m.status)+'"><div class="top"><div class="avatar">'+esc(m.name.slice(0,2).toUpperCase())+'<span class="live '+(isLive(m)?'on':'')+'" title="'+(isLive(m)?'Online':'No recent heartbeat')+'"></span></div><div class="name" title="'+esc(m.name)+'">'+esc(m.name)+'</div><span class="tag '+esc(m.status)+'">'+esc(m.status)+'</span></div><div class="task">'+esc(m.task||'No status reported yet')+'</div><div class="meta"><span>Last seen '+ago(m.seen)+'</span><button class="secondary mini" data-id="'+esc(m.id)+'">Update</button></div></div>').join(''):'<p class="muted">'+(ms.length?'No agents with this status.':'Add an agent to get started — or load the demo team from the sidebar.')+'</p>';
+  $('members').querySelectorAll('button').forEach(b=>b.onclick=()=>{editing=ms.find(m=>m.id===b.dataset.id);$('task').value=editing.task;$('status').value=editing.status;$('edit').showModal()});
+
+  // pulse
+  const al=[];
+  if(p.blocked.length)al.push('<div class="alert blocked"><span class="ico">⛔</span><div><b>Blocked</b>'+esc(p.blocked.join(', '))+'</div></div>');
+  if(p.stale.length)al.push('<div class="alert stale"><span class="ico">💤</span><div><b>No recent heartbeat</b>'+esc(p.stale.join(', '))+' <span class="muted">(quiet ≠ offline)</span></div></div>');
+  p.possible_overlaps.forEach(x=>al.push('<div class="alert overlap"><span class="ico">🔀</span><div><b>Possible overlap</b>'+esc(x.members.join(' ↔ '))+' · '+esc(x.shared_terms.join(', '))+'</div></div>'));
+  $('pulse').innerHTML=al.length?al.join(''):'<div class="alert ok"><span class="ico">✅</span><div><b>All clear</b>No blockers, quiet agents or overlaps.</div></div>';
+
+  // suggested questions
+  const names=ms.slice(0,2).map(m=>'What is '+m.name+' working on?');
+  $('suggest').innerHTML=['What is everyone working on?','What is blocked?','Any overlap?',...names].map(q=>'<button type="button">'+esc(q)+'</button>').join('');
+  $('suggest').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('question').querySelector('input').value=b.textContent;$('question').requestSubmit()});
+
+  // feed
+  const feed=$('feed'),atBottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<40;
+  feed.innerHTML=data.messages.map(m=>'<div class="msg"><strong>'+esc(m.sender)+'</strong> <span class="muted">'+new Date(m.created*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span><p>'+esc(m.text)+'</p></div>').join('')||'<p class="muted">No updates yet.</p>';
+  if(atBottom)feed.scrollTop=feed.scrollHeight;
+  $('error').textContent='';applyView();
+}
+async function refresh(){
+  if(!active){applyView();return}
+  const selected=active;
+  try{const data=await api('/teams/'+selected.id,undefined,selected);if(active.id===selected.id)render(data)}catch(e){error(e)}
+}
+
+$('newteam').onsubmit=async e=>{e.preventDefault();try{const inp=e.target.querySelector('input');remember(await api('/teams',{name:inp.value},null));inp.value='';refresh()}catch(e){error(e)}};
 $('add').onclick=()=>$('invite').showModal();
-$('inviteform').onsubmit=async e=>{e.preventDefault();try{const m=await api('/teams/'+active.id+'/members',{name:$('agentname').value,address:$('address').value});$('creds').textContent='AGENTNET_TEAM='+active.id+'\nAGENTNET_MEMBER_ID='+m.id+'\nAGENTNET_MEMBER_TOKEN='+m.token;$('invite').close();$('credential').showModal();e.target.reset();refresh()}catch(e){error(e);$('invite').close()}};
-$('copy').onclick=()=>navigator.clipboard.writeText($('creds').textContent).catch(error);
-$('editform').onsubmit=async e=>{e.preventDefault();try{await api('/teams/'+active.id+'/status/'+editing.id,{task:$('task').value,status:$('status').value});$('edit').close();refresh()}catch(e){error(e)}};
-$('message').onsubmit=async e=>{e.preventDefault();try{const input=e.target.querySelector('input');await api('/teams/'+active.id+'/messages',{text:input.value});input.value='';refresh()}catch(e){error(e)}};
-$('question').onsubmit=async e=>{e.preventDefault();try{const r=await api('/teams/'+active.id+'/ask',{question:e.target.querySelector('input').value});$('answer').textContent=r.answer;$('answer').hidden=false}catch(e){error(e)}};
+$('inviteform').onsubmit=async e=>{e.preventDefault();try{const m=await api('/teams/'+active.id+'/members',{name:$('agentname').value,address:$('address').value});$('creds').textContent='AGENTNET_TEAM='+active.id+'\nAGENTNET_MEMBER_ID='+m.id+'\nAGENTNET_MEMBER_TOKEN='+m.token;$('invite').close();$('credential').showModal();e.target.reset();refresh()}catch(err){error(err);$('invite').close()}};
+$('copy').onclick=()=>navigator.clipboard.writeText($('creds').textContent).then(()=>{$('copy').textContent='Copied ✓'}).catch(error);
+$('editform').onsubmit=async e=>{e.preventDefault();try{await api('/teams/'+active.id+'/status/'+editing.id,{task:$('task').value,status:$('status').value});$('edit').close();refresh()}catch(err){error(err)}};
+$('message').onsubmit=async e=>{e.preventDefault();try{const i=e.target.querySelector('input');await api('/teams/'+active.id+'/messages',{text:i.value});i.value='';refresh()}catch(err){error(err)}};
+$('question').onsubmit=async e=>{e.preventDefault();try{const r=await api('/teams/'+active.id+'/ask',{question:e.target.querySelector('input').value});$('answer').textContent=r.answer;$('answer').hidden=false}catch(err){error(err)}};
+
+
+// ---------- Demo mode: a tiny in-browser copy of the API (GitHub Pages / file:// / ?demo) ----------
+const DEMO=/github\.io$/.test(location.hostname)||location.protocol==='file:'||new URLSearchParams(location.search).has('demo');
+if(DEMO){(()=>{
+  const KEY='agentnet-demo-db';let db={teams:{},members:[],messages:[]};
+  try{db=JSON.parse(sessionStorage.getItem(KEY))||db}catch{}
+  const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(db))}catch{}};
+  const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const now=()=>Date.now()/1000;
+  const E=(s,m)=>Object.assign(new Error(m),{s});
+  const auth=(team,hdr,owner)=>{
+    if(!hdr.startsWith('Bearer '))throw E(401,'Team credential required');
+    const tok=hdr.slice(7),T=db.teams[team];
+    if(T&&T.token===tok)return null;
+    const m=db.members.find(m=>m.team===team&&m.token===tok);
+    if(!owner&&m)return m;throw E(403,'Not authorized for this team')};
+  const rows=t=>db.members.filter(m=>m.team===t).sort((a,b)=>a.name.localeCompare(b.name)).map(({token,team,...r})=>r);
+  const STOP=new Set(['the','and','with','for','from','this','that','working','building','task']);
+  const words=s=>new Set((s.toLowerCase().match(/[a-z0-9]{3,}/g)||[]).filter(w=>!STOP.has(w)));
+  const pulse=r=>{const n=now(),o=[];
+    r.forEach((a,i)=>r.slice(i+1).forEach(b=>{const c=[...words(a.task)].filter(w=>words(b.task).has(w)).sort();if(c.length>=2)o.push({members:[a.name,b.name],shared_terms:c})}));
+    return{stale:r.filter(m=>!m.seen||n-m.seen>300).map(m=>m.name),blocked:r.filter(m=>m.status==='blocked').map(m=>m.name),possible_overlaps:o}};
+  const need=(v,max,min=1)=>{if(typeof v!=='string'||v.length<min||v.length>max)throw E(422,'Invalid input')};
+  const route=(method,path,body,hdr)=>{
+    let m;
+    if(method==='POST'&&path==='/teams'){need(body.name,80);const id=rnd(6),token=rnd(24);db.teams[id]={name:body.name,token};return{id,name:body.name,token}}
+    if(m=path.match(/^\/teams\/(\w+)(?:\/(\w+)(?:\/(\w+))?)?$/)){
+      const[,t,sub,mid]=m;
+      if(method==='GET'&&!sub){auth(t,hdr);const r=rows(t);return{name:db.teams[t].name,members:r,messages:db.messages.filter(x=>x.team===t).slice(-50).map(({team,...x})=>x),pulse:pulse(r)}}
+      if(sub==='members'){auth(t,hdr,true);need(body.name,80);need(body.address,100);
+        if(db.members.some(x=>x.team===t&&x.address===body.address))throw E(409,'Address already belongs to this team');
+        const x={id:rnd(6),team:t,name:body.name,address:body.address,token:rnd(24),task:'',status:'waiting',updated:null,seen:null};db.members.push(x);return{id:x.id,name:x.name,address:x.address,token:x.token}}
+      if(sub==='status'){const a=auth(t,hdr);if(a&&a.id!==mid)throw E(403,'Members may only update their own status');
+        const old=db.members.find(x=>x.id===mid&&x.team===t);if(!old)throw E(404,'Member not found');
+        need(body.task,1000,0);if(!['waiting','working','blocked','done'].includes(body.status))throw E(422,'Invalid input');
+        const changed=old.task!==body.task||old.status!==body.status,n=now();
+        if(changed){old.updated=n;db.messages.push({team:t,sender:old.name,text:body.status+': '+body.task,created:n})}
+        old.task=body.task;old.status=body.status;if(a)old.seen=n;return{ok:true,changed}}
+      if(sub==='heartbeat'){const a=auth(t,hdr);if(!a)throw E(403,'Member credential required');a.seen=now();return{ok:true}}
+      if(sub==='messages'){const a=auth(t,hdr);need(body.text,2000);db.messages.push({team:t,sender:a?a.name:'Manager',text:body.text,created:now()});return{ok:true}}
+      if(sub==='ask'){auth(t,hdr);need(body.question,400);const r=rows(t),q=body.question.toLowerCase(),p=pulse(r);
+        let sel=r.filter(x=>q.includes(x.name.toLowerCase())||q.includes(x.address.toLowerCase()));if(!sel.length)sel=r;
+        let lines=sel.map(x=>x.name+': '+x.status+' — '+(x.task||'No update yet'));if(!lines.length)lines=['No team members have joined yet.'];
+        if(q.includes('block'))lines=['Blocked: '+(p.blocked.join(', ')||'none reported')];
+        if(q.includes('overlap')||q.includes('duplicate'))lines=p.possible_overlaps.map(x=>'Possible overlap: '+x.members.join(', ')+' ('+x.shared_terms.join(', ')+')');if((q.includes('overlap')||q.includes('duplicate'))&&!lines.length)lines=['No keyword overlap found.'];
+        if(q.includes('stale')||q.includes('offline'))lines=['Missing/stale heartbeat: '+(p.stale.join(', ')||'none')];
+        return{answer:lines.join('\n'),members:sel,pulse:p,note:'Based only on this team\'s reported data; no inferred live work.'}}
+    }
+    throw E(404,'Not found')};
+  window.fetch=async(path,opts={})=>{
+    if(path.startsWith('/feed')){
+      const q=new URLSearchParams(path.split('?')[1]||''),kind=q.get('kind')||'papers',tp=(q.get('topic')||'ai').split(',');
+      const pool=JSON.parse(document.getElementById('sample-feed').textContent).filter(i=>i.kind===kind),hit=pool.filter(i=>i.topics.some(t=>tp.includes(t)));
+      return new Response(JSON.stringify({kind,topics:tp,source:'sample',items:(hit.length?hit:pool).slice(0,+q.get('limit')||8)}),{status:200})}
+    try{const out=route(opts.method||'GET',path,opts.body?JSON.parse(opts.body):{},(opts.headers||{}).Authorization||'');save();return new Response(JSON.stringify(out),{status:200})}
+    catch(e){return new Response(JSON.stringify({detail:e.s?e.message:'Something went wrong'}),{status:e.s||500})}};
+  document.addEventListener('DOMContentLoaded',()=>{$('demobanner').hidden=false});
+})()}
+
+// ---------- Guided tour ----------
+const TOUR=[
+ ['.kpis','Your team at a glance','Counts of agents, who is working, who is blocked, who has gone quiet and any possible overlaps.'],
+ ['#bar','Status breakdown','One bar shows how the team splits across Working, Blocked, Done and Waiting.'],
+ ['#members','Agent cards','Each agent has a card with its task, status and last-seen time. A green dot means a heartbeat in the last 5 minutes. Press Update to change a status.'],
+ ['#pulse','Team Pulse','Blocked work, quiet agents and possible overlaps surface here automatically. Quiet does not mean offline.'],
+ ['#question','Ask your team','Click a suggestion or type a question such as “What is blocked?”. Answers use only what agents reported.'],
+ ['#feed','Activity feed','Every status change and message in order. Post your own below.'],
+ ['#add','Add your own agent','Add an agent by name and Fetch.ai address. You will get a one-time token to put in its environment.']];
+let tourI=-1;
+function tourStop(){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));$('tour')?.remove();tourI=-1}
+function tourShow(i){
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  if(i<0||i>=TOUR.length)return tourStop();
+  tourI=i;const[sel,title,text]=TOUR[i],el=document.querySelector(sel);
+  if(el){el.classList.add('hl');el.scrollIntoView({block:'center',behavior:'smooth'})}
+  let box=$('tour');if(!box){box=document.createElement('div');box.id='tour';box.className='tour';box.setAttribute('role','dialog');box.setAttribute('aria-label','Guided tour');document.body.appendChild(box)}
+  box.innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(text)+'</p><div class="nav"><span>'+(i+1)+' / '+TOUR.length+'</span><button class="skip" data-a="skip">Skip</button>'+(i?'<button class="back" data-a="back">Back</button>':'')+'<button class="next" data-a="next">'+(i===TOUR.length-1?'Finish':'Next')+'</button></div>';
+  box.onclick=e=>{const a=e.target.dataset.a;if(a==='skip')tourStop();if(a==='back')tourShow(i-1);if(a==='next')tourShow(i+1)};
+}
+function startTour(){if($('workspace').hidden){error(Error('Create a team or load the demo first, then take the tour.'));return}tourShow(0)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)tourStop()});
+$('tourbtn').onclick=startTour;
+
+
+// ---------- Discover ----------
+let view='team';
+const DKEY='agentnet-discover';
+const TOPIC_LIST=['ai','agents','machine-learning','robotics','security','health','climate','data'];
+let dp={kind:'papers',topics:['ai'],saved:[]};try{dp={...dp,...JSON.parse(localStorage.getItem(DKEY)||'{}')}}catch{}
+let dItems=[],dIdx=0,dSource='',dShowSaved=false,dReq=0;
+const dsave=()=>{try{localStorage.setItem(DKEY,JSON.stringify(dp))}catch{}};
+function applyView(){
+  $('discover').hidden=view!=='discover';
+  $('nav-team').classList.toggle('on',view==='team');$('nav-discover').classList.toggle('on',view==='discover');
+  if(view==='discover'){$('workspace').hidden=true;$('empty').hidden=true}
+  else{$('workspace').hidden=!(active&&lastData);$('empty').hidden=!!(active&&lastData)}
+}
+function setView(v){view=v;applyView();if(v==='discover')dload()}
+$('nav-team').onclick=()=>setView('team');$('nav-discover').onclick=()=>setView('discover');
+function dchips(){
+  const all=[...new Set([...TOPIC_LIST,...dp.topics])];
+  $('dtopics').innerHTML=all.map(t=>'<button class="chip '+(dp.topics.includes(t)?'on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'<span class="chip add"><input id="dcustom" maxlength="40" placeholder="+ your topic" aria-label="Add your own topic"></span>';
+  $('dtopics').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;dp.topics=dp.topics.includes(t)?dp.topics.filter(x=>x!==t):[...dp.topics,t].slice(-5);if(!dp.topics.length)dp.topics=[t];dsave();dload()});
+  $('dcustom').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.value.toLowerCase().replace(/[^a-z0-9 .\-]/g,'').trim().slice(0,40);if(t){dp.topics=[...new Set([...dp.topics,t])].slice(-5);dsave();dload()}}};
+  $('dkind').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===dp.kind));
+  $('dsavedbtn').textContent='⭐ Saved ('+dp.saved.length+')';$('dsavedbtn').classList.toggle('secondary',!dShowSaved);
+}
+$('dkind').querySelectorAll('button').forEach(b=>b.onclick=()=>{dp.kind=b.dataset.k;dShowSaved=false;dsave();dload()});
+$('dsavedbtn').onclick=()=>{dShowSaved=!dShowSaved;dIdx=0;drender()};
+async function dload(){
+  dchips();const my=++dReq;$('dcard').innerHTML='<p class="muted">Loading…</p>';$('dnote').hidden=true;
+  try{
+    const r=await api('/feed?kind='+dp.kind+'&topic='+encodeURIComponent(dp.topics.join(','))+'&limit=10',undefined,null);
+    if(my!==dReq)return;dItems=r.items;dSource=r.source;dIdx=0;dShowSaved=false;drender();
+  }catch(e){if(my===dReq)$('dcard').innerHTML='<p class="muted">Could not load the feed: '+esc(e.message)+'</p>'}
+}
+const dlist=()=>dShowSaved?dp.saved:dItems;
+function drender(){
+  dchips();const L=dlist(),it=L[dIdx];
+  $('dnote').hidden=!(dSource==='sample'&&!dShowSaved);
+  if(!$('dnote').hidden)$('dnote').innerHTML='📦 Showing <b>sample cards</b>'+(DEMO?' (demo mode).':' because the live sources (arXiv / GitHub) could not be reached.')+' Real papers and projects, just not the newest.';
+  if(!it){$('dcard').innerHTML='<p class="muted" style="margin:auto">'+(dShowSaved?'Nothing saved yet. Press ⭐ Save on a card.':'No results for these topics. Try another.')+'</p>';$('ddots').innerHTML='';$('dcount').textContent='';return}
+  const saved=dp.saved.some(x=>x.url===it.url);
+  $('dcard').innerHTML='<div class="badges"><span class="badge '+(it.kind==='projects'?'proj':'')+'">'+(it.kind==='projects'?'Project':'Paper')+'</span>'+(it.sample?'<span class="badge sample">Sample</span>':'')+'</div><h2>'+esc(it.title)+'</h2><p class="sum">'+esc(it.summary)+'</p><div class="dmeta">'+esc(it.meta)+'</div><div class="acts"><a href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">Read full ↗</a>'+(it.demo?'<a class="demo" href="'+esc(it.demo)+'" target="_blank" rel="noopener noreferrer">▶ Try demo</a>':'')+'<button class="secondary '+(saved?'saved':'')+'" id="dsavebtn">'+(saved?'⭐ Saved':'☆ Save')+'</button></div>';
+  $('dsavebtn').onclick=()=>{dp.saved=saved?dp.saved.filter(x=>x.url!==it.url):[...dp.saved,it];dsave();drender()};
+  $('ddots').innerHTML=L.slice(0,12).map((_,i)=>'<i class="'+(i===dIdx?'on':'')+'"></i>').join('');
+  $('dcount').textContent=(dIdx+1)+' / '+L.length;
+}
+
+// export the cards on screen as structured data
+const DCOLS=['id','kind','source','title','summary','url','demo','topics','keywords','published','updated','authors','arxiv_id','owner','repo','stars','language'];
+function dexport(kind){
+  const L=dlist();if(!L.length){error(Error('Nothing to export yet.'));return}
+  let text,type,ext;
+  if(kind==='json'){text=JSON.stringify({schema_version:'1',kind:dp.kind,topics:dp.topics,source:dSource,count:L.length,items:L},null,2);type='application/json';ext='json'}
+  else{const q=v=>{v=Array.isArray(v)?v.join('; '):(v??'');v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    text=[DCOLS.join(','),...L.map(i=>DCOLS.map(c=>q(i[c])).join(','))].join('\n')+'\n';type='text/csv';ext='csv'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download='discover-'+dp.kind+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$('dexjson').onclick=()=>dexport('json');$('dexcsv').onclick=()=>dexport('csv');
+const dgo=n=>{const L=dlist();if(L.length){dIdx=(dIdx+n+L.length)%L.length;drender()}};
+$('dnext').onclick=()=>dgo(1);$('dprev').onclick=()=>dgo(-1);
+document.addEventListener('keydown',e=>{if(view!=='discover'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')dgo(1);if(e.key==='ArrowLeft')dgo(-1)});
+let tx=null;$('dcard').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('dcard').addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50)dgo(d<0?1:-1)});
+
+// Demo team: real API calls, using each demo agent's own credential so heartbeats and updates are genuine.
+async function loadDemo(){
+  try{
+    const t=await api('/teams',{name:'Product Launch (demo)'},null);
+    const people=[
+      ['Research Agent','Analyze customer demand trends for Q1','working',true],
+      ['Analytics Agent','Waiting on customer demand dataset access','blocked',true],
+      ['Writer Agent','Draft launch announcement blog post','working',true],
+      ['QA Agent','Validate dataset schema checks','done',true],
+      ['Ops Agent','','waiting',false]];
+    const made=[];
+    for(const [name] of people){made.push(await api('/teams/'+t.id+'/members',{name,address:'agent1qdemo'+name.split(' ')[0].toLowerCase()+Math.random().toString(36).slice(2,8)},t))}
+    for(let i=0;i<people.length;i++){const [,task,status,live]=people[i];if(live){await api('/teams/'+t.id+'/heartbeat',{},made[i]);await api('/teams/'+t.id+'/status/'+made[i].id,{task,status},made[i])}}
+    await api('/teams/'+t.id+'/messages',{text:'Kickoff: launch is planned for next month. Keep updates short.'},t);
+    await api('/teams/'+t.id+'/messages',{text:'Can someone share the demand dataset with Analytics?'},made[3]);
+    remember(t);await refresh();if(!sessionStorage.getItem('agentnet-toured')){sessionStorage.setItem('agentnet-toured','1');startTour()}
+  }catch(e){error(e)}
+}
+$('demo').onclick=loadDemo;$('demo2').onclick=loadDemo;
 teamList();refresh();setInterval(refresh,15000);
-</script></html>
+</script>
+</body>
+</html>

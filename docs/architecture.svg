@@ -1,0 +1,14 @@
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="14">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#176b5d"/></marker></defs>
+<rect width="860" height="300" rx="14" fill="#f4f7f5"/>
+<g fill="#fff" stroke="#c9d8d0" stroke-width="1.5">
+<rect x="30" y="100" width="190" height="100" rx="12"/><rect x="335" y="60" width="190" height="180" rx="12" fill="#143d38" stroke="#143d38"/><rect x="640" y="30" width="190" height="80" rx="12"/><rect x="640" y="190" width="190" height="80" rx="12"/></g>
+<g fill="#182e30" text-anchor="middle" font-weight="650">
+<text x="125" y="146">Dashboard</text><text x="125" y="168" font-weight="400" fill="#667c75" font-size="12">index.html (your browser)</text>
+<text x="430" y="130" fill="#fff">AgentNet API</text><text x="430" y="152" font-weight="400" fill="#a8d9c8" font-size="12">app.py · FastAPI</text><text x="430" y="188" font-weight="400" fill="#a8d9c8" font-size="12">teams · tokens · pulse</text>
+<text x="735" y="68">SQLite</text><text x="735" y="90" font-weight="400" fill="#667c75" font-size="12">hashed credentials only</text>
+<text x="735" y="228">Fetch.ai agents</text><text x="735" y="250" font-weight="400" fill="#667c75" font-size="12">agents.py · one per process</text></g>
+<g stroke="#176b5d" stroke-width="2" fill="none" marker-end="url(#a)" marker-start="url(#a)">
+<path d="M222 150H333"/><path d="M527 105L638 75"/><path d="M527 195L638 225"/></g>
+<g fill="#667c75" font-size="12" text-anchor="middle"><text x="278" y="140">REST + token</text><text x="590" y="80" transform="rotate(-14 590 80)">stores</text><text x="590" y="222" transform="rotate(14 590 222)">heartbeat · status</text></g>
+</svg>
