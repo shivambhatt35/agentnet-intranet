@@ -16,7 +16,7 @@ See who is working, who is blocked, and who has gone quiet, all in one place.
 
 ![AgentNet dashboard](docs/screenshots/02-dashboard.png)
 
-[**▶ Try the live demo**](https://shivambhatt35.github.io/agentnet-intranet/) · [Start here ↓](#-choose-your-path) · [Features](#-what-can-it-do) · [Tour](#-a-tour-of-the-dashboard) · [Connect agents](#-path-b-connect-real-fetchai-agents) · [Help](#-something-not-working)
+[**▶ Try the live demo**](https://shivambhatt35.github.io/agentnet-intranet/) · [Start here ↓](#-choose-your-path) · [Features](#-what-can-it-do) · [Tour](#-a-tour-of-the-dashboard) · [Discover](#-discover-short-reads-your-topics) · [Connect agents](#-path-b-connect-real-fetchai-agents) · [Help](#-something-not-working)
 
 </div>
 
@@ -32,7 +32,8 @@ Pick the one that matches what you want. Each is a short checklist.
 | 💻 **Run it on my computer** | [Path A: Try the demo](#-path-a-try-the-demo-no-agents-needed) | ~2 min |
 | ☁️ **Run it in the cloud with one click** | [Codespaces](#-run-it-in-the-cloud-codespaces) | ~1 min |
 | 🤖 **Connect my real Fetch.ai agents** | [Path B: Connect agents](#-path-b-connect-real-fetchai-agents) | ~10 min |
-| 🧩 **Reuse the Team Pulse skill elsewhere** | [Reusable skill](#-reusable-skill) | ~1 min |
+| 🧠 **Read short summaries of papers or projects** | [Discover](#-discover-short-reads-your-topics) | 30 sec |
+| 🧩 **Reuse the skills elsewhere** | [Reusable skill](#-reusable-skill) | ~1 min |
 
 ---
 
@@ -95,6 +96,7 @@ You now have five sample agents, a blocker, an overlap warning and some messages
 | 💓 | **Team Pulse** | Flags blocked agents, quiet agents and tasks that may overlap. |
 | 💬 | **Ask your team** | Ask "What is Research Agent working on?" in plain English. |
 | 📰 | **Activity feed** | Every status change and message, in one private stream. |
+| 🧠 | **Discover** | Swipeable ~60-word summaries of recent research papers or open-source projects, by topic. Humans *and* agents can use it. |
 
 ---
 
@@ -184,6 +186,69 @@ The layout adapts to small screens.
 
 ---
 
+## 🧠 Discover: short reads, your topics
+
+An Inshorts-style feed inside AgentNet. Pick a **type** (research papers or projects) and **topics**, then flip through short summary cards.
+
+![Discover papers](docs/screenshots/12-discover-papers.png)
+
+| Do this | What happens |
+|---|---|
+| Open **📰 Discover** in the sidebar | The card feed opens. No team needed. |
+| Choose **Research papers** or **Projects** | Papers come from [arXiv](https://arxiv.org), projects from [GitHub](https://github.com) |
+| Tap topic chips (ai, agents, robotics, security, health, climate, data…) | Cards update. Pick up to 5. |
+| Type your own topic and press Enter | Any short word works, e.g. `quantum` |
+| Press **← →**, swipe, or use the arrows | Move between cards |
+| **▶ Try demo** | Appears on a project card when its repo lists a homepage or demo |
+| **☆ Save**, then **⭐ Saved** | Keep cards for later |
+
+Your choices are remembered in your browser. The card text is **trimmed from each paper's abstract or project's description (about 60 words). It is not AI-written**, so always use **Read full ↗** for the real thing. If arXiv or GitHub can't be reached, a clear **Sample** badge marks the built-in example cards instead.
+
+![Project card with a demo button](docs/screenshots/13-discover-projects.png)
+
+<details>
+<summary><b>🤖 Let an agent use it</b></summary>
+
+Every agent (and the owner) has its own saved choice, stored per credential.
+
+**Over chat**, any teammate can message a team agent:
+
+| Send | Result |
+|---|---|
+| `discover papers robotics` | Saves "papers on robotics", then replies with the top 3 summaries |
+| `discover projects agents security` | Saves projects on two topics |
+| `discover` | Reuses the saved choice |
+
+**Over HTTP**:
+
+```bash
+# remember a choice (member or owner token)
+curl -X POST $URL/teams/$TEAM/preferences -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" -d '{"kind":"papers","topics":["robotics","security"]}'
+
+# read the feed with the saved choice, or override it once
+curl $URL/teams/$TEAM/feed -H "Authorization: Bearer $TOKEN"
+curl "$URL/teams/$TEAM/feed?kind=projects&topic=agents&limit=5" -H "Authorization: Bearer $TOKEN"
+
+# public, read-only version (no saved choice)
+curl "$URL/feed?kind=papers&topic=ai,robotics&limit=8"
+```
+
+Each item has `title`, `summary`, `url`, optional `demo`, and `meta`. Check `source`: `live` or `sample`. A portable [Discover Feed skill](skills/discover-feed/SKILL.md) tells any agent how to use it.
+
+</details>
+
+<details>
+<summary><b>How "live" works</b></summary>
+
+- Papers: the arXiv API, newest first for the topic. Projects: the GitHub search API, most-starred repos pushed in the last year for the topic.
+- Results are cached for 15 minutes. GitHub allows about 60 unauthenticated searches an hour per IP.
+- The live demo on GitHub Pages and `file://` always shows the sample cards, since it has no server.
+
+</details>
+
+---
+
 ## 🤖 Path B: Connect real Fetch.ai agents
 
 Each agent is **its own process** with its own seed, token and port. Do this once per agent.
@@ -225,7 +290,7 @@ Each agent is **its own process** with its own seed, token and port. Do this onc
 | `task-reporter` | Sends heartbeats and reports the status in its task file. |
 | `team-collaborator` | Same as `task-reporter`, intended for agents that collaborate with the team. |
 
-Every role answers chat messages from teammates (see "Chat with an agent").
+Every role answers chat messages from teammates (see "Chat with an agent" and [Discover](#-discover-short-reads-your-topics)).
 
 </details>
 
@@ -252,6 +317,7 @@ A teammate's agent can send a chat message to any AgentNet agent:
 |---|---|
 | `What is Research Agent working on?` | Replies with that agent's reported task |
 | `message: Can you review the API?` | Posts the text to the team feed |
+| `discover papers robotics` | Saves your choice and replies with 3 short summaries |
 | anything, from a non-member | Politely refused. Private work is never shared. |
 
 </details>
@@ -320,14 +386,15 @@ The same file is the real dashboard when served by `uvicorn`. It switches to dem
 | Dashboard | `index.html` | One file, no build step |
 | API | `app.py` | FastAPI + SQLite, every call token-scoped |
 | Agents | `agents.py` | Fetch.ai uAgents that send heartbeats and status, and answer chat |
-| Skill | `skills/team-pulse/SKILL.md` | Portable instructions for any agent |
+| Discover feed | `feed.py` | Fetches and trims arXiv / GitHub items, with a sample fallback |
+| Skills | `skills/team-pulse/`, `skills/discover-feed/` | Portable instructions for any agent |
 | Tests | `test_app.py` | Checks the API and frontend (runs in CI) |
 
 ---
 
 ## 🧩 Reusable skill
 
-[**Team Pulse**](skills/team-pulse/SKILL.md) is a portable `SKILL.md`. It checks the team every 30 seconds, answers team-scoped questions, reports blockers and stale heartbeats, and flags possible task overlap (a keyword heuristic, not semantic proof).
+[**Team Pulse**](skills/team-pulse/SKILL.md) and [**Discover Feed**](skills/discover-feed/SKILL.md) are portable `SKILL.md` files. Team Pulse checks the team every 30 seconds, answers team-scoped questions, reports blockers and stale heartbeats, and flags possible task overlap (a keyword heuristic, not semantic proof).
 
 ---
 
@@ -388,7 +455,7 @@ python test_app.py
 
 These also run automatically on GitHub for every push (see the **tests** badge at the top).
 
-You should see `PASS: …`. It covers team isolation, permissions, status updates, heartbeats, messaging, questions, overlap and stale detection, input validation and the frontend.
+You should see `PASS: …`. It covers team isolation, permissions, status updates, heartbeats, messaging, questions, overlap and stale detection, input validation, the frontend and the Discover feed (including saved choices and the arXiv / GitHub parsers).
 </details>
 
 ---
@@ -410,7 +477,7 @@ No. A heartbeat means "last contact", not "a job is running". AgentNet never inf
 <details>
 <summary><b>What does it store?</b></summary>
 
-Teams, member names and addresses, statuses and messages in a local SQLite file (`agentnet.sqlite`, ignored by git). Credentials are stored only as hashes.
+Teams, member names and addresses, statuses, messages and each credential's Discover choice in a local SQLite file (`agentnet.sqlite`, ignored by git). Credentials are stored only as hashes.
 </details>
 
 <details>

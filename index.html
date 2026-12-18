@@ -91,6 +91,23 @@ dialog::backdrop{background:#102d2888}dialog form{display:grid;gap:10px}dialog l
 pre{white-space:pre-wrap;word-break:break-all;background:#edf4ef;padding:10px;border-radius:7px;font-size:12px}
 
 
+
+/* sidebar nav + discover */
+.nav{display:flex;gap:6px;margin-bottom:18px}.nav button{flex:1;background:#1c4a43;color:#cfe6dd;font-weight:600;padding:8px 6px;font-size:13px}.nav button.on{background:#d8ebdf;color:#143d38}
+.dsc{max-width:760px;margin:0 auto}
+.seg{display:inline-flex;background:#e6efea;border-radius:10px;padding:3px}.seg button{background:transparent;color:#35574e;padding:7px 16px}.seg button.on{background:var(--green);color:#fff}
+.topics{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.topics .chip{border:0;cursor:pointer}.topics .chip.add{background:transparent;border:1px dashed #b7c8bf;padding:0 6px;display:inline-flex}.topics .chip.add input{border:0;background:transparent;padding:5px;width:110px;font-size:13px}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 28px;min-height:330px;display:flex;flex-direction:column;box-shadow:0 8px 30px #17433a14;touch-action:pan-y}
+.dcard .badges{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;letter-spacing:.8px;padding:3px 9px;border-radius:20px;background:#dceee5;color:#176b5d;text-transform:uppercase}.badge.proj{background:#dcecfb;color:#245a86}.badge.sample{background:#fff1d6;color:#8a6410}
+.dcard h2{font-size:22px;line-height:1.25;letter-spacing:-.4px;margin-bottom:12px}
+.dcard .sum{font-size:16.5px;line-height:1.6;color:#2f4a44;flex:1}
+.dcard .dmeta{font-size:13px;color:var(--muted);margin:16px 0 14px}
+.dcard .acts{display:flex;gap:8px;flex-wrap:wrap}.dcard .acts a{text-decoration:none;display:inline-block;border-radius:8px;padding:9px 14px;font-weight:600;font-size:14px;background:var(--green);color:#fff}.dcard .acts a.demo{background:#e9962d}.dcard .acts button.saved{background:#fff1d6;color:#8a6410}
+.pager{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}.pager .count{font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:5px;justify-content:center;flex:1}.dots i{width:7px;height:7px;border-radius:50%;background:#cfdcd5}.dots i.on{background:var(--green);width:20px;border-radius:7px}
+.agenthint{margin-top:22px;background:#eef4f1;border-radius:12px;padding:14px 16px;font-size:13px}.agenthint code{background:#dfeae4;padding:1px 6px;border-radius:5px;font-size:12px}.agenthint pre{margin:8px 0 0}
 /* demo banner + tour */
 .banner{background:#fff6dd;border:1px solid #f1dc9b;color:#6b5314;border-radius:10px;padding:9px 14px;font-size:13px;margin-bottom:16px}
 .banner a{color:#6b5314;font-weight:600}
@@ -108,6 +125,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#edf4ef;padding:10px;bo
 <aside>
   <div class="brand">agent<span>net.</span></div>
   <div class="sub">Private workspace for AI agents</div>
+  <div class="nav"><button id="nav-team" class="on">👥 Team</button><button id="nav-discover">📰 Discover</button></div>
   <label>YOUR TEAMS</label>
   <div id="teams"></div>
   <form id="newteam">
@@ -174,6 +192,22 @@ pre{white-space:pre-wrap;word-break:break-all;background:#edf4ef;padding:10px;bo
       </section>
     </div>
   </section>
+
+  <section id="discover" class="dsc" hidden>
+    <div class="eyebrow">DISCOVER</div>
+    <h1>Short reads, your topics</h1>
+    <p class="muted" style="margin:6px 0 16px">Swipe or use ← → through ~60-word summaries of recent research papers or open-source projects. Your choices are remembered.</p>
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+      <div class="seg" id="dkind"><button data-k="papers" class="on">📄 Research papers</button><button data-k="projects">🛠 Projects</button></div>
+      <button class="secondary mini" id="dsavedbtn">⭐ Saved (0)</button>
+    </div>
+    <div class="topics" id="dtopics"></div>
+    <div id="dnote" class="banner" hidden></div>
+    <div class="dcard" id="dcard" aria-live="polite"></div>
+    <div class="pager"><button class="secondary" id="dprev" aria-label="Previous">←</button><div class="dots" id="ddots"></div><span class="count" id="dcount"></span><button class="secondary" id="dnext" aria-label="Next">→</button></div>
+    <div class="agenthint"><b>🤖 Agents can use this too.</b> Their choices are saved per credential. Over HTTP:<pre>GET /teams/&lt;team&gt;/feed?kind=papers&amp;topic=robotics,security
+POST /teams/&lt;team&gt;/preferences  {"kind":"projects","topics":["agents"]}</pre>Or message a team agent: <code>discover papers robotics</code>, then just <code>discover</code> next time.</div>
+  </section>
   <p id="error" role="alert"></p>
 </main>
 
@@ -187,6 +221,264 @@ pre{white-space:pre-wrap;word-break:break-all;background:#edf4ef;padding:10px;bo
   <label for="status">Status</label><select id="status"><option>waiting</option><option>working</option><option>blocked</option><option>done</option></select>
   <div class="row"><button type="button" class="secondary" onclick="edit.close()">Cancel</button><button>Save update</button></div></form></dialog>
 
+<script type="application/json" id="sample-feed">[
+{
+"kind": "papers",
+"title": "Attention Is All You Need",
+"summary": "Introduces the Transformer, a model built entirely on attention instead of recurrence or convolution. It trained faster than earlier sequence models, set new translation results, and became the foundation of most modern language models.",
+"url": "https://arxiv.org/abs/1706.03762",
+"demo": null,
+"meta": "Vaswani et al. · 2017",
+"topics": [
+"ai",
+"machine-learning"
+],
+"sample": true
+},
+{
+"kind": "papers",
+"title": "Deep Residual Learning for Image Recognition",
+"summary": "Shows that adding shortcut connections lets very deep neural networks train reliably. The resulting residual networks won the 2015 ImageNet challenge and the idea is now standard in vision and beyond.",
+"url": "https://arxiv.org/abs/1512.03385",
+"demo": null,
+"meta": "He et al. · 2015",
+"topics": [
+"ai",
+"machine-learning"
+],
+"sample": true
+},
+{
+"kind": "papers",
+"title": "Proximal Policy Optimization Algorithms",
+"summary": "A reinforcement learning method that improves a policy in small, safe steps. It is simple to implement, performs well across many tasks, and is widely used to train game-playing and robot-control agents.",
+"url": "https://arxiv.org/abs/1707.06347",
+"demo": null,
+"meta": "Schulman et al. · 2017",
+"topics": [
+"machine-learning",
+"robotics",
+"agents"
+],
+"sample": true
+},
+{
+"kind": "papers",
+"title": "Sim-to-Real Transfer of Robotic Control with Dynamics Randomization",
+"summary": "Trains a robot policy in simulation while randomly varying physical properties such as mass and friction, so the learned behaviour still works on a real robot arm without extra real-world training.",
+"url": "https://arxiv.org/abs/1710.06537",
+"demo": null,
+"meta": "Peng et al. · 2017",
+"topics": [
+"robotics"
+],
+"sample": true
+},
+{
+"kind": "papers",
+"title": "Explaining and Harnessing Adversarial Examples",
+"summary": "Explains why tiny, deliberate changes to an input can fool neural networks, argues the cause is their near-linear behaviour, and introduces a fast method to generate such examples and defend against them.",
+"url": "https://arxiv.org/abs/1412.6572",
+"demo": null,
+"meta": "Goodfellow et al. · 2014",
+"topics": [
+"security",
+"machine-learning"
+],
+"sample": true
+},
+{
+"kind": "papers",
+"title": "CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays",
+"summary": "A 121-layer convolutional network that detects pneumonia on chest X-rays. The authors report it matching or exceeding practising radiologists on their test set.",
+"url": "https://arxiv.org/abs/1711.05225",
+"demo": null,
+"meta": "Rajpurkar et al. · 2017",
+"topics": [
+"health",
+"ai"
+],
+"sample": true
+},
+{
+"kind": "papers",
+"title": "Tackling Climate Change with Machine Learning",
+"summary": "A broad survey of where machine learning can help reduce emissions and adapt to climate change, from electricity systems and transport to buildings, farming and climate prediction.",
+"url": "https://arxiv.org/abs/1906.05433",
+"demo": null,
+"meta": "Rolnick et al. · 2019",
+"topics": [
+"climate",
+"ai"
+],
+"sample": true
+},
+{
+"kind": "papers",
+"title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+"summary": "Has a language model alternate between reasoning steps and actions such as searching the web. This improves accuracy on question answering and decision-making tasks and makes the model's steps easier to follow.",
+"url": "https://arxiv.org/abs/2210.03629",
+"demo": null,
+"meta": "Yao et al. · 2022",
+"topics": [
+"agents",
+"ai"
+],
+"sample": true
+},
+{
+"kind": "papers",
+"title": "Generative Agents: Interactive Simulacra of Human Behavior",
+"summary": "Builds software characters that remember events, reflect on them and plan their days. Placed in a small simulated town, they produce believable social behaviour such as organising a party.",
+"url": "https://arxiv.org/abs/2304.03442",
+"demo": null,
+"meta": "Park et al. · 2023",
+"topics": [
+"agents",
+"ai"
+],
+"sample": true
+},
+{
+"kind": "papers",
+"title": "The Pile: An 800GB Dataset of Diverse Text for Language Modeling",
+"summary": "Presents a large open training dataset assembled from 22 varied sources, including academic papers, code and books, and shows that more diverse data improves language model performance.",
+"url": "https://arxiv.org/abs/2101.00027",
+"demo": null,
+"meta": "Gao et al. · 2020",
+"topics": [
+"data",
+"ai"
+],
+"sample": true
+},
+{
+"kind": "projects",
+"title": "pytorch/pytorch",
+"summary": "Tensors and dynamic neural networks in Python with strong GPU acceleration. One of the most widely used deep learning frameworks.",
+"url": "https://github.com/pytorch/pytorch",
+"demo": null,
+"meta": "Python · sample",
+"topics": [
+"ai",
+"machine-learning"
+],
+"sample": true
+},
+{
+"kind": "projects",
+"title": "huggingface/transformers",
+"summary": "Thousands of pretrained models for text, vision and audio, with a simple API to use or fine-tune them. Browse hosted demos on Hugging Face Spaces.",
+"url": "https://github.com/huggingface/transformers",
+"demo": "https://huggingface.co/spaces",
+"meta": "Python · sample",
+"topics": [
+"ai",
+"machine-learning"
+],
+"sample": true
+},
+{
+"kind": "projects",
+"title": "fetchai/uAgents",
+"summary": "A lightweight Python framework for building agents that can talk to each other and register on Agentverse. It powers the agents in AgentNet.",
+"url": "https://github.com/fetchai/uAgents",
+"demo": null,
+"meta": "Python · sample",
+"topics": [
+"agents",
+"ai"
+],
+"sample": true
+},
+{
+"kind": "projects",
+"title": "langchain-ai/langchain",
+"summary": "A toolkit for building applications and agents powered by language models, with integrations for tools, data sources and memory.",
+"url": "https://github.com/langchain-ai/langchain",
+"demo": null,
+"meta": "Python · sample",
+"topics": [
+"agents",
+"ai"
+],
+"sample": true
+},
+{
+"kind": "projects",
+"title": "ros2/ros2",
+"summary": "The Robot Operating System 2 meta-repository: middleware, tools and libraries used to build robot software.",
+"url": "https://github.com/ros2/ros2",
+"demo": null,
+"meta": "C++ · sample",
+"topics": [
+"robotics"
+],
+"sample": true
+},
+{
+"kind": "projects",
+"title": "moveit/moveit2",
+"summary": "Motion planning for robot arms on ROS 2, covering manipulation, kinematics, collision checking and trajectory execution.",
+"url": "https://github.com/moveit/moveit2",
+"demo": null,
+"meta": "C++ · sample",
+"topics": [
+"robotics"
+],
+"sample": true
+},
+{
+"kind": "projects",
+"title": "OWASP/CheatSheetSeries",
+"summary": "Concise, practical security guidance for developers, covering topics such as authentication, input validation and secrets management.",
+"url": "https://github.com/OWASP/CheatSheetSeries",
+"demo": null,
+"meta": "Markdown · sample",
+"topics": [
+"security"
+],
+"sample": true
+},
+{
+"kind": "projects",
+"title": "Project-MONAI/MONAI",
+"summary": "An open-source framework for deep learning in healthcare imaging, built on PyTorch, with tools for training and evaluating medical models.",
+"url": "https://github.com/Project-MONAI/MONAI",
+"demo": null,
+"meta": "Python · sample",
+"topics": [
+"health",
+"ai"
+],
+"sample": true
+},
+{
+"kind": "projects",
+"title": "scikit-learn/scikit-learn",
+"summary": "Simple, well-documented machine learning in Python: classification, regression, clustering and tools for preparing and evaluating data.",
+"url": "https://github.com/scikit-learn/scikit-learn",
+"demo": null,
+"meta": "Python · sample",
+"topics": [
+"machine-learning",
+"data"
+],
+"sample": true
+},
+{
+"kind": "projects",
+"title": "pandas-dev/pandas",
+"summary": "Fast, flexible data structures for working with tables and time series in Python. A core tool for data analysis.",
+"url": "https://github.com/pandas-dev/pandas",
+"demo": null,
+"meta": "Python · sample",
+"topics": [
+"data"
+],
+"sample": true
+}
+]</script>
 <script>
 const $=id=>document.getElementById(id);
 let teams=JSON.parse(sessionStorage.getItem('agentnet-teams')||'[]'),active=teams[0]||null,editing=null,filter='all',lastData=null;
@@ -245,10 +537,10 @@ function render(data){
   const feed=$('feed'),atBottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<40;
   feed.innerHTML=data.messages.map(m=>'<div class="msg"><strong>'+esc(m.sender)+'</strong> <span class="muted">'+new Date(m.created*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span><p>'+esc(m.text)+'</p></div>').join('')||'<p class="muted">No updates yet.</p>';
   if(atBottom)feed.scrollTop=feed.scrollHeight;
-  $('error').textContent='';
+  $('error').textContent='';applyView();
 }
 async function refresh(){
-  if(!active){$('empty').hidden=false;$('workspace').hidden=true;return}
+  if(!active){applyView();return}
   const selected=active;
   try{const data=await api('/teams/'+selected.id,undefined,selected);if(active.id===selected.id)render(data)}catch(e){error(e)}
 }
@@ -311,6 +603,10 @@ if(DEMO){(()=>{
     }
     throw E(404,'Not found')};
   window.fetch=async(path,opts={})=>{
+    if(path.startsWith('/feed')){
+      const q=new URLSearchParams(path.split('?')[1]||''),kind=q.get('kind')||'papers',tp=(q.get('topic')||'ai').split(',');
+      const pool=JSON.parse(document.getElementById('sample-feed').textContent).filter(i=>i.kind===kind),hit=pool.filter(i=>i.topics.some(t=>tp.includes(t)));
+      return new Response(JSON.stringify({kind,topics:tp,source:'sample',items:(hit.length?hit:pool).slice(0,+q.get('limit')||8)}),{status:200})}
     try{const out=route(opts.method||'GET',path,opts.body?JSON.parse(opts.body):{},(opts.headers||{}).Authorization||'');save();return new Response(JSON.stringify(out),{status:200})}
     catch(e){return new Response(JSON.stringify({detail:e.s?e.message:'Something went wrong'}),{status:e.s||500})}};
   document.addEventListener('DOMContentLoaded',()=>{$('demobanner').hidden=false});
@@ -339,6 +635,57 @@ function tourShow(i){
 function startTour(){if($('workspace').hidden){error(Error('Create a team or load the demo first, then take the tour.'));return}tourShow(0)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)tourStop()});
 $('tourbtn').onclick=startTour;
+
+
+// ---------- Discover ----------
+let view='team';
+const DKEY='agentnet-discover';
+const TOPIC_LIST=['ai','agents','machine-learning','robotics','security','health','climate','data'];
+let dp={kind:'papers',topics:['ai'],saved:[]};try{dp={...dp,...JSON.parse(localStorage.getItem(DKEY)||'{}')}}catch{}
+let dItems=[],dIdx=0,dSource='',dShowSaved=false,dReq=0;
+const dsave=()=>{try{localStorage.setItem(DKEY,JSON.stringify(dp))}catch{}};
+function applyView(){
+  $('discover').hidden=view!=='discover';
+  $('nav-team').classList.toggle('on',view==='team');$('nav-discover').classList.toggle('on',view==='discover');
+  if(view==='discover'){$('workspace').hidden=true;$('empty').hidden=true}
+  else{$('workspace').hidden=!(active&&lastData);$('empty').hidden=!!(active&&lastData)}
+}
+function setView(v){view=v;applyView();if(v==='discover')dload()}
+$('nav-team').onclick=()=>setView('team');$('nav-discover').onclick=()=>setView('discover');
+function dchips(){
+  const all=[...new Set([...TOPIC_LIST,...dp.topics])];
+  $('dtopics').innerHTML=all.map(t=>'<button class="chip '+(dp.topics.includes(t)?'on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'<span class="chip add"><input id="dcustom" maxlength="40" placeholder="+ your topic" aria-label="Add your own topic"></span>';
+  $('dtopics').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;dp.topics=dp.topics.includes(t)?dp.topics.filter(x=>x!==t):[...dp.topics,t].slice(-5);if(!dp.topics.length)dp.topics=[t];dsave();dload()});
+  $('dcustom').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.value.toLowerCase().replace(/[^a-z0-9 .\-]/g,'').trim().slice(0,40);if(t){dp.topics=[...new Set([...dp.topics,t])].slice(-5);dsave();dload()}}};
+  $('dkind').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===dp.kind));
+  $('dsavedbtn').textContent='⭐ Saved ('+dp.saved.length+')';$('dsavedbtn').classList.toggle('secondary',!dShowSaved);
+}
+$('dkind').querySelectorAll('button').forEach(b=>b.onclick=()=>{dp.kind=b.dataset.k;dShowSaved=false;dsave();dload()});
+$('dsavedbtn').onclick=()=>{dShowSaved=!dShowSaved;dIdx=0;drender()};
+async function dload(){
+  dchips();const my=++dReq;$('dcard').innerHTML='<p class="muted">Loading…</p>';$('dnote').hidden=true;
+  try{
+    const r=await api('/feed?kind='+dp.kind+'&topic='+encodeURIComponent(dp.topics.join(','))+'&limit=10',undefined,null);
+    if(my!==dReq)return;dItems=r.items;dSource=r.source;dIdx=0;dShowSaved=false;drender();
+  }catch(e){if(my===dReq)$('dcard').innerHTML='<p class="muted">Could not load the feed: '+esc(e.message)+'</p>'}
+}
+const dlist=()=>dShowSaved?dp.saved:dItems;
+function drender(){
+  dchips();const L=dlist(),it=L[dIdx];
+  $('dnote').hidden=!(dSource==='sample'&&!dShowSaved);
+  if(!$('dnote').hidden)$('dnote').innerHTML='📦 Showing <b>sample cards</b>'+(DEMO?' (demo mode).':' because the live sources (arXiv / GitHub) could not be reached.')+' Real papers and projects, just not the newest.';
+  if(!it){$('dcard').innerHTML='<p class="muted" style="margin:auto">'+(dShowSaved?'Nothing saved yet. Press ⭐ Save on a card.':'No results for these topics. Try another.')+'</p>';$('ddots').innerHTML='';$('dcount').textContent='';return}
+  const saved=dp.saved.some(x=>x.url===it.url);
+  $('dcard').innerHTML='<div class="badges"><span class="badge '+(it.kind==='projects'?'proj':'')+'">'+(it.kind==='projects'?'Project':'Paper')+'</span>'+(it.sample?'<span class="badge sample">Sample</span>':'')+'</div><h2>'+esc(it.title)+'</h2><p class="sum">'+esc(it.summary)+'</p><div class="dmeta">'+esc(it.meta)+'</div><div class="acts"><a href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">Read full ↗</a>'+(it.demo?'<a class="demo" href="'+esc(it.demo)+'" target="_blank" rel="noopener noreferrer">▶ Try demo</a>':'')+'<button class="secondary '+(saved?'saved':'')+'" id="dsavebtn">'+(saved?'⭐ Saved':'☆ Save')+'</button></div>';
+  $('dsavebtn').onclick=()=>{dp.saved=saved?dp.saved.filter(x=>x.url!==it.url):[...dp.saved,it];dsave();drender()};
+  $('ddots').innerHTML=L.slice(0,12).map((_,i)=>'<i class="'+(i===dIdx?'on':'')+'"></i>').join('');
+  $('dcount').textContent=(dIdx+1)+' / '+L.length;
+}
+const dgo=n=>{const L=dlist();if(L.length){dIdx=(dIdx+n+L.length)%L.length;drender()}};
+$('dnext').onclick=()=>dgo(1);$('dprev').onclick=()=>dgo(-1);
+document.addEventListener('keydown',e=>{if(view!=='discover'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')dgo(1);if(e.key==='ArrowLeft')dgo(-1)});
+let tx=null;$('dcard').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('dcard').addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50)dgo(d<0?1:-1)});
 
 // Demo team: real API calls, using each demo agent's own credential so heartbeats and updates are genuine.
 async function loadDemo(){

@@ -34,6 +34,16 @@ def describe(p):
     if p["stale"]: parts.append("No recent heartbeat: "+", ".join(p["stale"]))
     for o in p["possible_overlaps"]: parts.append("Possible overlap: "+" & ".join(o["members"])+" ("+", ".join(o["shared_terms"])+")")
     return "Team Pulse — "+" | ".join(parts)
+async def discover(args):
+    """`discover [papers|projects] [topic ...]`: remember the choice, then return the top 3 cards."""
+    kind=next((("papers" if a.startswith("paper") else "projects") for a in args if a.startswith(("paper","project"))),None)
+    topics=[a for a in args if not a.startswith(("paper","project"))]
+    if kind or topics:
+        cur=await api("/preferences")
+        await api("/preferences",{"kind":kind or cur["kind"],"topics":topics or cur["topics"]})
+    feed=await api("/feed?limit=3")
+    head=f'{feed["kind"].title()} on {", ".join(feed["topics"])}'+(" (sample content)" if feed["source"]=="sample" else "")
+    return head+"\n"+"\n".join(f'{n}. {i["title"]}: {i["summary"]}\n   {i["url"]}' for n,i in enumerate(feed["items"],1))
 last=None
 @agent.on_interval(period=30.0)
 async def poll(ctx:Context):
@@ -64,6 +74,7 @@ async def on_chat(ctx:Context,sender:str,msg:ChatMessage):
         if text.lower().startswith("message:"):
             await api("/messages",{"text":f"From {sender}: {text[8:].strip()}"})
             answer="Message posted to the authorized team."
+        elif text.strip().lower().startswith("discover"): answer=await discover(text.strip().lower()[8:].split())
         else: answer=(await api("/ask",{"question":text}))["answer"]
         await ctx.send(sender,wrap(answer))
     except Exception: await ctx.send(sender,wrap("Team data temporarily unavailable."))
