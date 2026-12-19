@@ -190,6 +190,8 @@ The layout adapts to small screens.
 
 An Inshorts-style feed inside AgentNet. Pick a **type** (research papers or projects) and **topics**, then flip through short summary cards.
 
+> 📦 **Want just the structured-data agent?** It now lives in its own repo with a richer schema (DOI, PDF link, license, forks, warnings…): [**shivambhatt35/discover-feed-agent**](https://github.com/shivambhatt35/discover-feed-agent). The copy here keeps the simpler v1 schema.
+
 ![Discover papers](docs/screenshots/12-discover-papers.png)
 
 | Do this | What happens |
